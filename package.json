@@ -1,6 +1,6 @@
 {
   "name": "straznicy-mglistego-boru",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Ostoja: Strażnicy Mglistego Boru - przeglądarkowa gra RPG z zagadkami",
   "type": "module",
