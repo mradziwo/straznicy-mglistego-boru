@@ -4,16 +4,16 @@ OSTOJA.add({
   wawrzyn:{skin:'#c89a7a',hair:'#3a3a3a',coat:'#5a5048',coat2:'#3e3830',pants:'#3a3028',boots:'#1d1816',beard:'#6a6a6a',bald:1}
  },
  items:{
-  sol:{n:'Bryłka soli',price:18},
+  sol:{n:'Bryłka soli',price:18,ward:20,vs:['mrok','duch']},
   lampa:{n:'Lampa górnicza',key:1}
  },
  moves:{
   glaz:{n:'Głaz',el:'ziemia',pow:10,acc:.85},tarcza:{n:'Kamienna tarcza',guard:1},pyl:{n:'Pył solny',el:'ziemia',pow:4,daze:.4},
-  gnicie:{n:'Gnicie',el:'mrok',pow:10},smrod:{n:'Smród',el:'mrok',pow:4,daze:.5},zlakniony:{n:'Zachłanność',el:'mrok',pow:14,acc:.7}
+  gnicie:{n:'Gnicie',el:'mrok',pow:10},smrod:{n:'Smród',el:'mrok',pow:4,daze:.5},zlakniony:{n:'Zachłanność',el:'mrok',pow:12,acc:.7}
  },
  species:{
   kamieniuch:{n:'Kamieniuch',el:'ziemia',hp:32,moves:['glaz','tarcza','pyl'],likes:'rzodkiewka',yield:'sol'},
-  gnilec:{n:'Gnilec',el:'mrok',hp:86,moves:['gnicie','smrod','zlakniony'],boss:1}
+  gnilec:{n:'Gnilec',el:'mrok',hp:72,moves:['gnicie','smrod','zlakniony'],boss:1}
  },
  exits:[{map:'village',x:31,y:10,to:'kopalnia',tx:1,ty:7,dir:3}],
  maps:{
@@ -67,7 +67,7 @@ OSTOJA.add({
    {text:'Porozmawiaj ze starym górnikiem',on:{talk:'wawrzyn'},do:[
     ['say',[['Stary Wawrzyn','Krew Wiesławy, co? Poznaję po oczach. Byłem tu [[górnikiem|górnik]], zanim kopalnię zamknęli.'],['Stary Wawrzyn','Tydzień temu ktoś zszedł nocą do [[sztolni|sztolnia]]. Wysoki, z lampą łowcy. Od tamtej pory [[strop]] trzeszczy.'],['Stary Wawrzyn','Do pieczęci prowadzi stary tor. Ale ktoś pomieszał napisy na [[wagonikach|wagonik]]. W jednym jest moja lampa.']]],
     ['riddle','wagoniki'],
-    ['say',[['Stary Wawrzyn','Mieszany! Tam ją schowałem. Bierz. W głębi bez niej zginiesz.']]],['give','lampa',1]]},
+    ['say',[['Stary Wawrzyn','Mieszany! Tam ją schowałem. Bierz. W głębi bez niej zginiesz.'],['Stary Wawrzyn','I weź trzy bryłki soli. Wszystko, co żyje w ciemności, nie znosi soli. Rzucaj w ślepia.']]],['give','lampa',1],['give','sol',3]]},
    {text:'Zbadaj zawał w głębi kopalni (wschodnia ściana)',on:{use:['kopalnia',20,6]},do:[
     ['say',[['','Kiedy dotykasz pieczęci, ziemia drży. Za tobą z hukiem wali się chodnik. [[Zawał]]!'],['Żarek','Jesteśmy odcięci. Spokojnie. Ciotka zawsze miała plan. Zajrzyj do dziennika, do ostatniej strony.']]],
     ['riddle','szyfr'],

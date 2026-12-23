@@ -334,7 +334,7 @@ const ELN={ogien:'ogień',ziemia:'ziemia',woda:'woda',mrok:'mrok',duch:'duch',po
 function bui(){hpBox($('ehp'),B.e,'');hpBox($('ahp'),B.a(),'')}
 function battle(id,lvl){return new Promise(res=>{
  const sp=C.species[id];const th=S.threat;const e=mkC(id,lvl+(sp.boss?Math.floor(th/2):th));
- if(sp.boss){e.max+=th*8;e.hp=e.max}
+ if(sp.boss){e.max+=th*5;e.hp=e.max}
  B={e,ai:S.party.findIndex(c=>c.hp>0),res,turns:0,items:0,boss:!!sp.boss,healed:0,shake:0,flash:0,ef:0,af:0};
  B.a=()=>S.party[B.ai];
  mode='battle';document.body.classList.add('fight');$('battle').classList.remove('hide');$('elog').classList.remove('hide');
@@ -344,22 +344,22 @@ function btns(list){const m=$('bmenu');m.innerHTML='';for(const[l,f,dis]of list)
 function menuMain(){const a=B.a();blog(`Co ma zrobić ${C.species[a.id].n}?`);
  btns([['Atak',menuMoves],['Przedmiot',menuItems],['Poczęstuj',tame,B.boss||!S.inv.rzodkiewka],['Zmień',menuSwap,S.party.filter(c=>c.hp>0).length<2],['Uciekaj',flee,B.boss]])}
 function menuMoves(){const a=B.a();btns([...C.species[a.id].moves.map(m=>{const mv=C.moves[m];return[`${mv.n}${mv.pow?` (${ELN[mv.el]})`:mv.heal?' (leczy)':' (osłona)'}`,()=>act({move:m})]}),['Wróć',menuMain]])}
-function menuItems(){btns([[`Napar (${S.inv.napar||0})`,()=>act({item:'napar'}),!S.inv.napar],[`Rzuć czosnek (${S.inv.czosnek||0})`,()=>act({item:'czosnek'}),!S.inv.czosnek],['Wróć',menuMain]])}
+function menuItems(){const its=Object.entries(C.items).filter(([k,d])=>(d.heal||d.ward)&&S.inv[k]>0);btns([...its.map(([k,d])=>[`${d.heal?'':'Rzuć: '}${d.n} (${S.inv[k]})`,()=>act({item:k})]),...(its.length?[]:[['Brak przedmiotów',()=>{},1]]),['Wróć',menuMain]])}
 function menuSwap(){btns([...S.party.map((c,i)=>[`${C.species[c.id].n} ${Math.ceil(c.hp)}/${c.max}`,()=>{B.ai=i;bui();act({swap:1})},c.hp<=0||i==B.ai]),['Wróć',menuMain]])}
-function dmg(att,def,mv,mult=1){const e=(EFF[mv.el]||{})[C.species[def.id].el]||1;let d=mv.pow*(1+.12*(att.lvl-1))*e*(.85+Math.random()*.3)*mult;if(def.gd){d*=.4;def.gd=0}return{d:Math.max(1,Math.round(d)),e}}
+function dmg(att,def,mv,mult=1,foe=0){const e=(EFF[mv.el]||{})[C.species[def.id].el]||1;let d=mv.pow*(1+(foe?.08:.12)*(att.lvl-1))*e*(.85+Math.random()*.3)*mult;if(def.gd){d*=.4;def.gd=0}return{d:Math.max(1,Math.round(d)),e}}
 async function useMove(att,def,m,isEnemy){const mv=C.moves[m],an=C.species[att.id].n;
  if(att.dz){att.dz=0;blog(`${an} jest ${isEnemy?'oszołomiony':'oszołomiony'} i traci turę!`);await sleep(900);return}
  if(mv.heal){const h=Math.round(mv.heal*(1+.1*(att.lvl-1)));att.hp=Math.min(att.max,att.hp+h);blog(`${an}: ${mv.n}. Odzyskuje ${h} PŻ.`);bui();await sleep(900);return}
  if(mv.guard){att.gd=1;blog(`${an}: ${mv.n}. Następny cios będzie słabszy.`);await sleep(900);return}
  if(mv.acc&&Math.random()>mv.acc){blog(`${an}: ${mv.n}... pudło!`);await sleep(900);return}
- const mult=isEnemy?1+.1*S.threat:1;const{d,e}=dmg(att,def,mv,mult);def.hp-=d;if(isEnemy){B.af=10}else{B.ef=10}B.shake=8;
+ const mult=isEnemy?1+.1*S.threat:1;const{d,e}=dmg(att,def,mv,mult,isEnemy);def.hp-=d;if(isEnemy){B.af=10}else{B.ef=10}B.shake=8;
  let msg=`${an}: ${mv.n}! ${d} obrażeń.`;if(e>1)msg+=' Bardzo skuteczne!';if(e<1)msg+=' Mało skuteczne.';
  if(mv.daze&&def.hp>0&&Math.random()<mv.daze){def.dz=1;msg+=` ${C.species[def.id].n} jest oszołomiony.`}
  blog(msg);bui();await sleep(1000)}
 async function act(a){B.turns++;const al=B.a(),en=B.e;
  if(a.move)await useMove(al,en,a.move,false);
- else if(a.item=='napar'){S.inv.napar--;B.items++;const h=C.items.napar.heal;al.hp=Math.min(al.max,al.hp+h);blog(`Podajesz napar. ${C.species[al.id].n} odzyskuje ${h} PŻ.`);bui();await sleep(900)}
- else if(a.item=='czosnek'){S.inv.czosnek--;B.items++;const el=C.species[en.id].el,w=el=='duch'||el=='mrok';const d=w?C.items.czosnek.ward:4;en.hp-=d;B.ef=10;B.shake=8;if(w)en.dz=1;blog(w?`Czosnek trafia prosto w ślepia! ${d} obrażeń. ${C.species[en.id].n} wije się i traci turę.`:`Czosnek odbija się od stworzenia. ${d} obrażeń.`);bui();await sleep(1100)}
+ else if(a.item&&C.items[a.item].heal){const it=C.items[a.item];S.inv[a.item]--;B.items++;const h=it.heal;al.hp=Math.min(al.max,al.hp+h);blog(`Podajesz: ${it.n}. ${C.species[al.id].n} odzyskuje ${h} PŻ.`);bui();await sleep(900)}
+ else if(a.item){const it=C.items[a.item];S.inv[a.item]--;B.items++;const el=C.species[en.id].el,w=(it.vs||['duch','mrok']).includes(el);const d=w?it.ward:4;en.hp-=d;B.ef=10;B.shake=8;if(w)en.dz=1;blog(w?`${it.n} trafia prosto w ślepia! ${d} obrażeń. ${C.species[en.id].n} wije się i traci turę.`:`${it.n} nie robi na stworzeniu wrażenia. ${d} obrażeń.`);bui();await sleep(1100)}
  else if(a.swap){blog(`Do walki: ${C.species[al.id].n}!`);await sleep(700)}
  if(en.hp<=0)return win();
  await enemyTurn();
@@ -368,7 +368,7 @@ async function enemyTurn(){const en=B.e,al=B.a(),sp=C.species[en.id];
  let m=sp.moves[Math.random()*sp.moves.length|0];
  // smarter at higher threat: daze a healthy target, finish a weak one
  if(S.threat>=2){const dz=sp.moves.find(x=>C.moves[x].daze),strong=sp.moves.slice().sort((a,b)=>(C.moves[b].pow||0)-(C.moves[a].pow||0))[0];if(al.hp<al.max*.35)m=strong;else if(dz&&!al.dz&&Math.random()<.4)m=dz}
- if(sp.boss&&en.hp<en.max*.5){if(S.threat>=2&&!B.healed){B.healed=1;const h=12+S.threat*3;en.hp=Math.min(en.max,en.hp+h);blog(`${sp.n} wysysa światło z bagna i odzyskuje ${h} PŻ!`);bui();await sleep(1100)}if(Math.random()<.45)m='topiel'}
+ if(sp.boss&&en.hp<en.max*.5){if(S.threat>=2&&!B.healed){B.healed=1;const h=12+S.threat*3;en.hp=Math.min(en.max,en.hp+h);blog(`${sp.n} zbiera siły z ciemności i odzyskuje ${h} PŻ!`);bui();await sleep(1100)}if(Math.random()<.45)m='topiel'}
  await useMove(en,al,m,true);
  if(al.hp<=0){al.hp=0;blog(`${C.species[al.id].n} pada!`);bui();await sleep(900);const nx=S.party.findIndex(c=>c.hp>0);if(nx<0)return lose();B.ai=nx;bui();blog(`Do walki: ${C.species[B.a().id].n}!`);await sleep(800)}
  menuMain()}
@@ -593,6 +593,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('in
 async function install(){if(!installEvt){toast('Na Androidzie: menu przeglądarki → „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.');return}installEvt.prompt();await installEvt.userChoice;installEvt=null;$('inst')?.classList.add('hide')}
 $('inst').onclick=install;
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)toast('Nowa wersja gotowa. Uruchom grę ponownie.')})}}).catch(()=>{})}catch(e){}
-window.__game={get S(){return S},get mode(){return mode},C,doAction,battle,fire};
+window.__game={get S(){return S},get mode(){return mode},get C(){return C},doAction,battle,fire,run,startQuests};
 requestAnimationFrame(loop);
 }

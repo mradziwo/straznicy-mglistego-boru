@@ -15,7 +15,7 @@ OSTOJA.add({
  species:{
   rosiczka:{n:'Rosiczka',el:'woda',hp:22,moves:['plusk','mgla','fala'],likes:'rzodkiewka',yield:'rosa'},
   topielczyk:{n:'Topielczyk',el:'woda',hp:26,moves:['mul','chlod']},
-  mulica:{n:'Mulica',paint:'gnilec',el:'woda',hp:70,moves:['mul','wir','chlod'],boss:1}
+  mulica:{n:'Mulica',paint:'gnilec',el:'woda',hp:60,moves:['mul','wir','chlod'],boss:1}
  },
  exits:[{map:'forest',x:31,y:11,to:'jezioro',tx:1,ty:8,dir:3}],
  maps:{
