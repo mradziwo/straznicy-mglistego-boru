@@ -130,6 +130,9 @@ const IPAINT={
  jagody:(g,c)=>{R(g,7,2,1,4,'#3a6a2a');R(g,8,3,3,2,'#4f8a3a');for(const[x,y]of[[4,7],[8,7],[6,10],[10,10],[8,12]]){R(g,x,y,3,3,c);R(g,x,y,1,1,'#fff6')}},
  ziele:(g,c)=>{R(g,7,4,2,10,'#4f8a3a');R(g,4,6,3,2,'#5f9a44');R(g,9,8,3,2,'#5f9a44');R(g,5,2,2,2,c);R(g,9,3,2,2,c);R(g,7,1,2,2,c)},
  krysztal:(g,c)=>{R(g,6,3,4,10,c);R(g,4,6,2,6,c);R(g,10,5,2,7,c);R(g,7,4,1,6,'#fff8')},
+ kepa:(g,c)=>{R(g,3,9,10,5,c);R(g,5,7,6,3,c);R(g,6,7,3,1,'#fff5');R(g,3,13,10,1,'#0003')},
+ butelka:(g,c)=>{R(g,6,2,4,2,'#a07a50');R(g,5,4,6,10,'#cfe8ef');R(g,6,7,4,6,c);R(g,6,5,1,2,'#fff')},
+ pioro:(g,c)=>{for(let i=0;i<9;i++){R(g,4+i,12-i,2,2,c)}R(g,5,9,3,2,c);R(g,9,5,3,2,c);R(g,3,13,2,1,'#6a4224')},
  kwiat:(g,c)=>{R(g,7,8,2,6,'#4f8a3a');R(g,5,3,6,6,c);R(g,7,5,2,2,'#f2d040')}
 };
 for(const[k,d]of Object.entries(OSTOJA.build().items))if(d.icon&&!ICON[k]&&IPAINT[d.icon.t])ICON[k]=g=>IPAINT[d.icon.t](g,d.icon.c||'#a05030');
@@ -426,13 +429,26 @@ function endBattle(won=true){document.body.classList.remove('fight');$('battle')
 // ---------- day cycle
 function wateredCount(){if(!S)return 0;return Object.values(S.plots).filter(p=>p.c&&p.w).length+(S.flags.wcount||0)}
 function newDay(){
- const prod=[];if(S.flags.fed){for(const c of [...S.party,...S.box]){const y=C.species[c.id].yield;if(y){S.inv[y]=(S.inv[y]||0)+1;prod.push(C.items[y].n)}}S.flags.fed=0}S.flags.prod=prod.length?'Stworzenia z Ostoi dały: '+prod.join(', '):'';
+ if(S.flags.fed){S.flags.gifts=(S.flags.gifts||[]).concat([...S.party,...S.box].map(c=>C.species[c.id].yield).filter(Boolean));S.flags.fed=0}S.flags.prod=(S.flags.gifts||[]).length?1:0;
  for(const p of Object.values(S.plots)){if(p.c&&p.w)p.s++;p.w=0}
  S.flags.wcount=(S.flags.wcount||0)+0; S.day++;S.t=360;S.energy=100;
  for(const c of S.party)c.hp=c.max;for(const c of S.box)c.hp=c.max;
  S.map='farm';S.x=6*T+8;S.y=5*T+14;S.dir=0;trail=[];rollDaily();save()}
-async function sleepNow(){await fade();const before=wateredCount();S.flags.wcount=Math.max(S.flags.wcount||0,before);newDay();toast(`Dzień ${S.day}. Gra zapisana.`+(S.flags.prod?' '+S.flags.prod+'.':''));hud()}
-async function faint(msg){const lost=Math.round(S.money*.25);S.money-=lost;await fade();S.flags.wcount=Math.max(S.flags.wcount||0,wateredCount());newDay();await say([['',msg],['',`Budzisz się we własnym łóżku. Nie pamiętasz, jak ${G('wróciłeś','wróciłaś')}. Brakuje ${lost} srebrników.`]]);hud()}
+// Feeding trough: any food goes in; next morning every creature that has a `yield` leaves one item.
+function troughGifts(){return[...S.party,...S.box].map(c=>C.species[c.id].yield).filter(Boolean).map(y=>C.items[y].n)}
+async function trough(){
+ if((S.flags.gifts||[]).length){const g=S.flags.gifts;S.flags.gifts=[];for(const y of g)S.inv[y]=(S.inv[y]||0)+1;hud();save();await say([['','Zbierasz z koryta dary od stworzeń z Ostoi: '+g.map(y=>C.items[y].n).join(', ')+'. Dodano do plecaka (Menu → Plecak).']])}
+ const gifts=troughGifts(),gtxt=gifts.length?gifts.join(', '):'nic, bo nie masz jeszcze stworzeń, które coś dają';
+ if(S.flags.fed)return say([['','Koryto jest pełne. Stworzenia z Ostoi przyjdą nocą. Rano zostawią: '+gtxt+'. Idź spać, żeby je zebrać.']]);
+ const foods=Object.keys(S.inv).filter(k=>S.inv[k]>0&&C.items[k]&&(C.items[k].food||C.items[k].bait));
+ if(!foods.length)return say([['','Koryto jest puste. Wsyp do niego coś do jedzenia: rzodkiewkę, czosnek, borowika albo jagody.'],['Żarek','Grzyby i jagody rosną w borze na zachód. Rzodkiewki wyhodujesz na grządkach.']]);
+ const opts=foods.map(k=>[`${C.items[k].n} (masz ${S.inv[k]})`,k]);opts.push(['Nic nie wsypuj',null]);
+ const food=await choose('Koryto','Co wsypać do koryta? Rano stworzenia zostawią w zamian: '+gtxt+'.',opts);if(!food)return;
+ S.inv[food]--;S.flags.fed=1;hud();save();
+ return say([['','Wsypujesz do koryta: '+C.items[food].n+'. Z cieni zaczynają wyglądać stworzenia z Ostoi.'],['','Rano przy korycie znajdziesz: '+gtxt+'. Dary trafią do plecaka (Menu → Plecak).']])}
+async function morningGifts(){if(S.flags.prod){S.flags.prod=0;toast('Przy korycie czekają dary od stworzeń. Podejdź i je zbierz.')}}
+async function sleepNow(){await fade();const before=wateredCount();S.flags.wcount=Math.max(S.flags.wcount||0,before);newDay();toast(`Dzień ${S.day}. Gra zapisana.`);hud();await morningGifts()}
+async function faint(msg){const lost=Math.round(S.money*.25);S.money-=lost;await fade();S.flags.wcount=Math.max(S.flags.wcount||0,wateredCount());newDay();await say([['',msg],['',`Budzisz się we własnym łóżku. Nie pamiętasz, jak ${G('wróciłeś','wróciłaś')}. Brakuje ${lost} srebrników.`]]);hud();await morningGifts()}
 let fadeA=0;function fade(){return new Promise(r=>{let a=0;const i=setInterval(()=>{a+=.08;fadeA=Math.min(1,a);if(a>=1.4){clearInterval(i);const j=setInterval(()=>{fadeA-=.1;if(fadeA<=0){fadeA=0;clearInterval(j)}},30);r()}},30)})}
 
 // ---------- save
@@ -466,7 +482,7 @@ async function doAction(){if(mode!='play')return;const a=ctxAction();if(!a)retur
  if(a[0]=='use'){if(await fire({use:[S.map,fx,fy]}))return;const s=a[1];
   if(s&&s.board){if(s.lines)await say(s.lines);await board();return}
   if(s&&s.sleep){const c=await choose('','Iść spać do rana? Gra zostanie zapisana.',[['Śpij',1],['Jeszcze nie',0]]);if(c)await sleepNow();return}
-  if(a[4]=='K'){if(S.flags.fed)return say([['','Koryto jest pełne. Stworzenia już jedzą.']]);const food=['rzodkiewka','czosnek'].find(f=>S.inv[f]>0);if(!food)return say([['','Koryto jest puste. Wsyp rzodkiewkę, a rano stworzenia z Ostoi zostawią dary.']]);S.inv[food]--;S.flags.fed=1;hud();return say([['','Wsypujesz do koryta: '+C.items[food].n+'. Stworzenia z Ostoi schodzą się z cieni. Rano zostawią dary.']])}
+  if(a[4]=='K'){await trough();return}
   if(a[4]=='C'){const n=npcsOn(S.map).find(n=>n.shop);if(n){await shop(n);return}}
   if(s)await say(s.lines);else if(a[4]=='X')await say([['','Skrzynia Wiesławy. Zostało w niej tylko kilka suchych liści piołunu.']]);else if(a[4]=='o')await say([['','Pęknięty kamień pieczęci. Fioletowe światło pulsuje jak serce.']]);return}}
 function faceNpc(n){const dx=S.x/T-(n.x+.5),dy=(S.y-8)/T-(n.y+.5);n.face=Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?0:1)}
@@ -581,6 +597,8 @@ function drawWorld(){const m=C.maps[S.map],rows=m.rows,mw=rows[0].length*T,mh=ro
  else if(S.party[0]){const fx=S.x-10,fy=S.y-2,id=S.party[0].id;ents.push({y:fy,d:()=>{shadow(fx-cx,fy-cy);ctx.drawImage(cspr(id,fr),Math.round(fx-8-cx),Math.round(fy-15-cy))}})}
  for(const n of npcsOn(S.map)){const look=C.looks[n.look]||LOOKS.boy;ents.push({y:n.y*T+14,d:()=>{shadow(n.x*T+8-cx,n.y*T+14-cy);ctx.drawImage(sprites(n.look,look)[n.face??n.dir][0],n.x*T-cx,n.y*T-1-cy)}})}
  const glows=[];
+ if(S.map=='farm'&&(S.flags.gifts||[]).length){const rows=mapRows('farm');for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(rows[y][x]=='K'){S.flags.gifts.slice(0,3).forEach((g,i)=>{const ic=iconCv(g);if(ic)ctx.drawImage(ic,x*T-5+i*6-cx,y*T-6-cy+Math.sin(anim*3+i)*1)})}}
+ if(S.map=='farm'&&S.flags.fed){const rows=mapRows('farm');for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(rows[y][x]=='K'){ctx.fillStyle='#d8304a';ctx.fillRect(x*T+4-cx,y*T+9-cy,3,2);ctx.fillRect(x*T+9-cx,y*T+9-cy,3,2);ctx.fillStyle='#4f8a3a';ctx.fillRect(x*T+6-cx,y*T+8-cy,4,1)}}
  for(const f of (S.forage&&S.forage[S.map])||[]){const ic=iconCv(f.it);if(ic){const tw=Math.sin(anim*4+f.x*3)>.85;ents.push({y:f.y*T+4,d:()=>{ctx.drawImage(ic,f.x*T-cx,f.y*T-cy);if(tw){ctx.fillStyle='#fff';ctx.fillRect(f.x*T+12-cx,f.y*T+2-cy,1,1)}}})}}
  for(const e of m.ents||[])if(check(e.if)){const bob=Math.sin(anim*3)*2;ents.push({y:e.y*T+12,d:()=>{ctx.drawImage(cspr(e.sprite,fr),e.x*T-cx,e.y*T-6-cy+bob)}});glows.push([e.x*T+8-cx,e.y*T+2-cy,40,'rgba(120,255,200,.35)'])}
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());

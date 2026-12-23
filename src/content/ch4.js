@@ -6,7 +6,7 @@ OSTOJA.add({
  },
  items:{
   kwiat:{n:'Kwiat paproci',key:1},
-  pioro:{n:'Ogniste pióro',price:30}
+  pioro:{n:'Ogniste pióro',price:30,icon:{t:'pioro',c:'#f08a30'}}
  },
  moves:{
   szpony:{n:'Płonące szpony',el:'ogien',pow:10},zar_skrzydel:{n:'Żar skrzydeł',el:'ogien',pow:14,acc:.75},dym:{n:'Dym',el:'ogien',pow:4,daze:.5},

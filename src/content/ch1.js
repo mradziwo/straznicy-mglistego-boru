@@ -10,7 +10,7 @@ OSTOJA.add({
  items:{
   motyka:{n:'Motyka',tool:'hoe'},konewka:{n:'Konewka',tool:'water'},
   s_rz:{n:'Nasiona rzodkiewki',seed:'rzodkiewka'},s_cz:{n:'Nasiona czosnku',seed:'czosnek'},
-  rzodkiewka:{n:'Rzodkiewka',food:15,bait:1,price:25},czosnek:{n:'Czosnek',food:5,ward:18,price:40},mech:{n:'Mech leśny',price:15},popiol:{n:'Popiół z paleniska',price:12},
+  rzodkiewka:{n:'Rzodkiewka',food:15,bait:1,price:25},czosnek:{n:'Czosnek',food:5,ward:18,price:40},mech:{n:'Mech leśny',price:15,icon:{t:'kepa',c:'#5f9a44'}},popiol:{n:'Popiół z paleniska',price:12,icon:{t:'kepa',c:'#9a948c'}},
   napar:{n:'Napar z rumianku',heal:16},odlamek:{n:'Odłamek pieczęci',key:1},cwiek:{n:'Żelazny ćwiek',key:1}
  },
  moves:{

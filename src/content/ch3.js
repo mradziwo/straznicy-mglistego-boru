@@ -4,7 +4,7 @@ OSTOJA.add({
   wawrzyn:{skin:'#c89a7a',hair:'#3a3a3a',coat:'#5a5048',coat2:'#3e3830',pants:'#3a3028',boots:'#1d1816',beard:'#6a6a6a',bald:1}
  },
  items:{
-  sol:{n:'Bryłka soli',price:18,ward:20,vs:['mrok','duch']},
+  sol:{n:'Bryłka soli',price:18,icon:{t:'krysztal',c:'#efe6df'},ward:20,vs:['mrok','duch']},
   lampa:{n:'Lampa górnicza',key:1}
  },
  moves:{

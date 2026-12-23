@@ -4,7 +4,7 @@ OSTOJA.add({
   jakub:{skin:'#d8a07a',hair:'#6a4a2a',coat:'#8a7a6a',coat2:'#6a5a4a',pants:'#4a4038',boots:'#2b2220',beard:'#6a4a2a'}
  },
  items:{
-  szron:{n:'Szron w słoiku',price:32},
+  szron:{n:'Szron w słoiku',price:32,icon:{t:'butelka',c:'#e8f4ff'}},
   ciupaga:{n:'Pasterska ciupaga',key:1}
  },
  moves:{

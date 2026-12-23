@@ -5,7 +5,7 @@ OSTOJA.add({
   bolko:{skin:'#d9a27a',hair:'#5a4030',coat:'#6a5a3a',coat2:'#4a3e28',pants:'#3a3028',boots:'#1d1816',beard:'#5a4030'}
  },
  items:{
-  rosa:{n:'Rosa w buteleczce',price:20},
+  rosa:{n:'Rosa w buteleczce',price:20,icon:{t:'butelka',c:'#9ad8f0'}},
   worek:{n:'Worek z czarnym proszkiem',key:1}
  },
  moves:{

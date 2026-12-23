@@ -6,7 +6,7 @@ OSTOJA.add({
  },
  items:{
   swieca:{n:'Gromniczna świeca',key:1},
-  pylek:{n:'Pyłek ćmy',price:26}
+  pylek:{n:'Pyłek ćmy',price:26,icon:{t:'kepa',c:'#d8c8f0'}}
  },
  moves:{
   szept:{n:'Szept',el:'duch',pow:7,daze:.3},trzepot:{n:'Trzepot',el:'powietrze',pow:8},
