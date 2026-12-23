@@ -23,5 +23,13 @@ for (const [src, [k, a, b]] of acts) {
 }
 for (const [id, s] of Object.entries(B.species)) for (const m of s.moves) if (!B.moves[m]) errs.push(`species ${id}: unknown move ${m}`);
 for (const [id, r] of Object.entries(B.riddles)) { if (!r.answers?.length || (r.hints || []).length !== 3) errs.push(`riddle ${id}: needs answers and 3 hints`); if (r.type === 'choice' && !r.answers.every(a => r.choices.includes(a))) errs.push(`riddle ${id}: answer not among choices`); }
+for (const [id, j] of Object.entries(B.jobs || {})) {
+  if (j.t === 'bring' && !B.items[j.item]) errs.push(`job ${id}: unknown item ${j.item}`);
+  if (j.t === 'hunt' && j.sp !== '*' && !B.species[j.sp]) errs.push(`job ${id}: unknown species ${j.sp}`);
+  if (j.t === 'riddle' && !B.riddles[j.riddle]) errs.push(`job ${id}: unknown riddle ${j.riddle}`);
+  if (j.give && !B.items[j.give[0]]) errs.push(`job ${id}: unknown reward item ${j.give[0]}`);
+  if (!['bring', 'hunt', 'riddle'].includes(j.t)) errs.push(`job ${id}: unknown type ${j.t}`);
+}
+for (const [m, l] of Object.entries(B.forage || {})) { if (!B.maps[m]) errs.push(`forage: unknown map ${m}`); for (const f of l) if (!B.items[f.item]) errs.push(`forage ${m}: unknown item ${f.item}`); }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`OK: ${files.length} content files, ${Object.keys(B.maps).length} maps, ${Object.keys(B.quests).length} quests, ${Object.keys(B.riddles).length} riddles, ${Object.keys(B.species).length} creatures`);

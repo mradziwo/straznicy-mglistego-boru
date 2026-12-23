@@ -124,6 +124,16 @@ const ICON={
  odlamek:g=>{R(g,5,4,6,9,'#8b8f96');R(g,7,5,1,7,'#c07af0')},
  cwiek:g=>{R(g,5,5,6,3,'#6c7076');R(g,7,8,2,5,'#6c7076');R(g,5,5,6,1,'#a8adb4')}
 };
+// Simple icons for items that content packs add: item.icon = {t:'grzyb'|'jagody'|'ziele'|'krysztal'|'kwiat', c:'#color'}
+const IPAINT={
+ grzyb:(g,c)=>{R(g,4,4,8,4,c);R(g,3,6,10,2,c);R(g,5,4,2,1,'#fff8');R(g,7,8,3,5,'#efe6cf');R(g,6,12,5,1,'#cfc0a0')},
+ jagody:(g,c)=>{R(g,7,2,1,4,'#3a6a2a');R(g,8,3,3,2,'#4f8a3a');for(const[x,y]of[[4,7],[8,7],[6,10],[10,10],[8,12]]){R(g,x,y,3,3,c);R(g,x,y,1,1,'#fff6')}},
+ ziele:(g,c)=>{R(g,7,4,2,10,'#4f8a3a');R(g,4,6,3,2,'#5f9a44');R(g,9,8,3,2,'#5f9a44');R(g,5,2,2,2,c);R(g,9,3,2,2,c);R(g,7,1,2,2,c)},
+ krysztal:(g,c)=>{R(g,6,3,4,10,c);R(g,4,6,2,6,c);R(g,10,5,2,7,c);R(g,7,4,1,6,'#fff8')},
+ kwiat:(g,c)=>{R(g,7,8,2,6,'#4f8a3a');R(g,5,3,6,6,c);R(g,7,5,2,2,'#f2d040')}
+};
+for(const[k,d]of Object.entries(OSTOJA.build().items))if(d.icon&&!ICON[k]&&IPAINT[d.icon.t])ICON[k]=g=>IPAINT[d.icon.t](g,d.icon.c||'#a05030');
+const ICONCV={};function iconCv(k){return ICONCV[k]||(ICONCV[k]=ICON[k]?outline(mk(16,16,ICON[k])):null)}
 const ICONURL={};for(const k in ICON)ICONURL[k]=outline(mk(16,16,ICON[k])).toDataURL();
 
 // =====================================================================
@@ -176,7 +186,9 @@ function buildContent(){
  C=JSON.parse(JSON.stringify(BASE));
  for(const p of loadPacks()){
   if(validatePack(p).length)continue;
-  for(const k of['items','moves','species','looks','maps','npcs','quests','riddles','gloss','endings'])Object.assign(C[k],p[k]||{});
+  for(const k of['items','moves','species','looks','maps','npcs','quests','riddles','gloss','endings','jobs'])Object.assign(C[k],p[k]||{});
+  for(const e of p.ents||[]){const m=C.maps[e.map];if(m)(m.ents=m.ents||[]).push(e)}
+  for(const[m,l]of Object.entries(p.forage||{}))C.forage[m]=(C.forage[m]||[]).concat(l);
   for(const t of p.patch||[]){const m=C.maps[t.map];if(m&&m.rows[t.y]){const r=m.rows[t.y];m.rows[t.y]=r.slice(0,t.x)+t.ch+r.slice(t.x+1)}}
   for(const e of p.exits||[]){const m=C.maps[e.map];if(m)(m.exits=m.exits||[]).push(e)}
  }
@@ -192,6 +204,28 @@ function fmt(s){return s.replace(/\{name\}/g,S.name).replace(/\{g:([^|}]*)\|([^}
 function newState(name,gender){return{v:1,name,gender,day:1,t:360,money:60,energy:100,map:'farm',x:6*T+8,y:5*T+14,dir:0,
  inv:{motyka:1,konewka:1,s_rz:0,s_cz:0,rzodkiewka:0,czosnek:0,napar:0},tool:0,plots:{},party:[],box:[],flags:{},tiles:{},qs:{},qdone:{},
  threat:0,hist:[],rhist:[],lossStreak:0,stats:{wins:0,losses:0},rid:{},gloss:{},journal:[]}}
+// ---- Daily life: things to gather and jobs on the village notice board, rolled every morning ----
+function rollDaily(){S.forage={};const used=new Set();
+ for(const[map,list]of Object.entries(C.forage||{})){if(!C.maps[map])continue;const rows=mapRows(map),spots=[];
+  const blocked=new Set([...(C.maps[map].exits||[]).map(e=>e.x+','+e.y),...npcsOn(map).map(n=>n.x+','+n.y),...(C.maps[map].signs||[]).map(e=>e.x+','+e.y)]);
+  for(const f of list){if(f.if&&!check(f.if))continue;let k=0;for(let t=0;t<400&&k<f.n;t++){const y=1+Math.random()*(rows.length-2)|0,x=1+Math.random()*(rows[0].length-2)|0,key=x+','+y;
+   if(f.on.includes(tileAt(map,x,y))&&!blocked.has(key)&&!spots.some(s=>s.x==x&&s.y==y)){spots.push({x,y,it:f.item});k++}}}
+  S.forage[map]=spots}
+ const pool=Object.entries(C.jobs||{}).filter(([id,j])=>(!j.if||check(j.if))&&!(j.t=='riddle'&&S.rid[j.riddle]&&S.rid[j.riddle].solved));
+ for(let i=pool.length-1;i>0;i--){const r=Math.random()*(i+1)|0;[pool[i],pool[r]]=[pool[r],pool[i]]}
+ S.jobs=pool.slice(0,3).map(([id])=>({id,p:0,done:0}))}
+function jobLabel(st){const j=C.jobs[st.id];if(!j)return'';const pay=`${j.pay} śr`+(j.give?` + ${C.items[j.give[0]].n}`:'');
+ const prog=st.done?'':j.t=='bring'?` (${Math.min(S.inv[j.item]||0,j.n)}/${j.n})`:j.t=='hunt'?` (${Math.min(st.p,j.n)}/${j.n})`:'';return(st.done?'✓ ':'')+plain(fmt(j.text))+prog+' · '+pay}
+function payJob(st){const j=C.jobs[st.id];st.done=1;S.money+=j.pay;if(j.give)S.inv[j.give[0]]=(S.inv[j.give[0]]||0)+j.give[1];toast(`Zlecenie wykonane: +${j.pay} śr`);hud();save()}
+async function board(){if(!S.jobs)rollDaily();
+ for(;;){const opts=S.jobs.filter(st=>C.jobs[st.id]).map((st,i)=>[jobLabel(st),i]);opts.push(['Odejdź',-1]);
+  const v=await choose('Tablica ogłoszeń','Zlecenia na dziś. Jutro rano pojawią się nowe.',opts);if(v<0)return;
+  const st=S.jobs[v],j=C.jobs[st.id];if(st.done){await say([['','To zlecenie już {g:wykonałeś|wykonałaś}. Ktoś dopisał kredą: „Dziękujemy”.']]);continue}
+  if(j.who)await say([[j.who,j.say||plain(fmt(j.text))]]);
+  if(j.t=='bring'){if((S.inv[j.item]||0)>=j.n){S.inv[j.item]-=j.n;payJob(st)}else await say([['',`Potrzebujesz: ${C.items[j.item].n} × ${j.n}. Masz ${S.inv[j.item]||0}.`+(j.where?' '+j.where:'')]])}
+  else if(j.t=='hunt'){if(st.p>=j.n)payJob(st);else await say([['',`Postęp: ${st.p}/${j.n}.`+(j.where?' '+j.where:'')]])}
+  else if(j.t=='riddle'){const ok=await run([['riddle',j.riddle]]);if(ok!==false&&S.rid[j.riddle]&&S.rid[j.riddle].solved)payJob(st)}}}
+function jobWin(id){for(const st of S.jobs||[]){const j=C.jobs[st.id];if(j&&j.t=='hunt'&&!st.done&&(j.sp=='*'||j.sp==id))st.p++}}
 const SEASONS=['Wiosna','Lato','Jesień','Zima'];
 const HOT=['motyka','konewka','s_rz','s_cz','rzodkiewka','czosnek','napar'];
 
@@ -379,7 +413,7 @@ async function win(){const en=B.e,al=B.a(),sp=C.species[en.id];en.hp=0;bui();
  blog(msg);bui();await sleep(1500);
  const note=recordBattle({win:1,hpFrac:partyFrac(),turns:B.turns,items:B.items});
  endBattle(true);if(note)toast(note);
- S.t+=10;await fire({defeat:en.id})}
+ S.t+=10;if(!sp.boss)jobWin(en.id);await fire({defeat:en.id})}
 async function lose(){blog('Ciemność zamyka się nad tobą...');await sleep(1400);const note=recordBattle({win:0,hpFrac:0,turns:B.turns,items:B.items});endBattle(false);await faint('Tracisz przytomność.');if(note)toast(note)}
 async function flee(){if(Math.random()<.65){blog('Udaje się uciec!');await sleep(800);endBattle(true)}else{blog('Nie udało się uciec!');await sleep(800);B.turns++;await enemyTurn()}}
 async function tame(){const en=B.e,sp=C.species[en.id];S.inv.rzodkiewka--;B.items++;B.turns++;
@@ -396,7 +430,7 @@ function newDay(){
  for(const p of Object.values(S.plots)){if(p.c&&p.w)p.s++;p.w=0}
  S.flags.wcount=(S.flags.wcount||0)+0; S.day++;S.t=360;S.energy=100;
  for(const c of S.party)c.hp=c.max;for(const c of S.box)c.hp=c.max;
- S.map='farm';S.x=6*T+8;S.y=5*T+14;S.dir=0;trail=[];save()}
+ S.map='farm';S.x=6*T+8;S.y=5*T+14;S.dir=0;trail=[];rollDaily();save()}
 async function sleepNow(){await fade();const before=wateredCount();S.flags.wcount=Math.max(S.flags.wcount||0,before);newDay();toast(`Dzień ${S.day}. Gra zapisana.`+(S.flags.prod?' '+S.flags.prod+'.':''));hud()}
 async function faint(msg){const lost=Math.round(S.money*.25);S.money-=lost;await fade();S.flags.wcount=Math.max(S.flags.wcount||0,wateredCount());newDay();await say([['',msg],['',`Budzisz się we własnym łóżku. Nie pamiętasz, jak ${G('wróciłeś','wróciłaś')}. Brakuje ${lost} srebrników.`]]);hud()}
 let fadeA=0;function fade(){return new Promise(r=>{let a=0;const i=setInterval(()=>{a+=.08;fadeA=Math.min(1,a);if(a>=1.4){clearInterval(i);const j=setInterval(()=>{fadeA-=.1;if(fadeA<=0){fadeA=0;clearInterval(j)}},30);r()}},30)})}
@@ -430,6 +464,7 @@ async function doAction(){if(mode!='play')return;const a=ctxAction();if(!a)retur
  if(a[0]=='plant'){const it=HOT[S.tool];S.inv[it]--;const p=S.plots[fx+','+fy];p.c=C.items[it].seed;p.s=0;S.energy-=1;hud();await fire({farm:1});return}
  if(a[0]=='eat'){const it=HOT[S.tool];S.inv[it]--;S.energy=Math.min(100,S.energy+C.items[it].food);toast(`Zjadasz: ${C.items[it].n}. +${C.items[it].food} sił`);hud();return}
  if(a[0]=='use'){if(await fire({use:[S.map,fx,fy]}))return;const s=a[1];
+  if(s&&s.board){if(s.lines)await say(s.lines);await board();return}
   if(s&&s.sleep){const c=await choose('','Iść spać do rana? Gra zostanie zapisana.',[['Śpij',1],['Jeszcze nie',0]]);if(c)await sleepNow();return}
   if(a[4]=='K'){if(S.flags.fed)return say([['','Koryto jest pełne. Stworzenia już jedzą.']]);const food=['rzodkiewka','czosnek'].find(f=>S.inv[f]>0);if(!food)return say([['','Koryto jest puste. Wsyp rzodkiewkę, a rano stworzenia z Ostoi zostawią dary.']]);S.inv[food]--;S.flags.fed=1;hud();return say([['','Wsypujesz do koryta: '+C.items[food].n+'. Stworzenia z Ostoi schodzą się z cieni. Rano zostawią dary.']])}
   if(a[4]=='C'){const n=npcsOn(S.map).find(n=>n.shop);if(n){await shop(n);return}}
@@ -473,6 +508,7 @@ function openMenu(){mode='menu';const m=$('menuc');const party=S.party.map(c=>`<
  <h2>Drużyna</h2><ul>${party}</ul>${S.box.length?`<p>W Ostoi (stuknij, by przyjąć do drużyny lub zamienić z pierwszym):</p><div class="row">${S.box.map((c,i)=>`<button data-sw="${i}">${esc(C.species[c.id].n)} ${c.lvl}</button>`).join('')}</div>`:''}
  <h2>Plecak</h2><ul>${inv}</ul>
  <details><summary style="cursor:pointer;color:var(--acc);font-size:20px;margin:14px 0 6px">Rozmowy (ostatnie)</summary>${(S.log||[]).slice(-80).map(([w,t])=>`<p style="font-size:14px">${w?`<b>${esc(w)}:</b> `:''}${markEsc(t)}</p>`).join('')||'<p>Brak</p>'}</details>
+ <h2>Zlecenia dnia</h2>${(S.jobs||[]).filter(st=>C.jobs[st.id]).map(st=>`<p class="hint">${esc(jobLabel(st))}</p>`).join('')||'<p class="hint">Zajrzyj na tablicę ogłoszeń we wsi.</p>'}
  <h2>Dziennik</h2>${S.journal.map(j=>`<p class="hint">${esc(j)}</p>`).join('')}
  <h2>Słowniczek (${Object.keys(S.gloss).length})</h2><ul>${Object.keys(S.gloss).sort((a,b)=>a.localeCompare(b,'pl')).map(k=>`<li><b>${esc(k)}</b>: ${esc(C.gloss[k]||'')}</li>`).join('')||'<li>Stukaj w podkreślone słowa w rozmowach.</li>'}</ul>
  <h2>Groza boru: ${THREAT_NAMES[S.threat]}</h2><p>Bór obserwuje, jak walczysz. Gdy wygrywasz zbyt łatwo albo rozwiązujesz zagadki bez pomocy, stworzenia stają się silniejsze i sprytniejsze, bossowie zyskują nowe sztuczki, a wskazówki drożeją. Ostatnie walki: ${h.map(b=>b.win?Math.round(b.hpFrac*100)+'% PŻ':'porażka').join(', ')||'brak'}. Zagadki rozwiązane bez pomocy pod rząd: ${S.rhist.filter(x=>x).length}. Wygrane ${S.stats.wins}, porażki ${S.stats.losses}.</p>
@@ -522,6 +558,7 @@ function update(dt){anim+=dt;
   const tx=Math.floor(S.x/T),ty=Math.floor((S.y-2)/T);
   const ex=(C.maps[S.map].exits||[]).find(e=>e.x==tx&&e.y==ty);
   if(ex){S.map=ex.to;S.x=ex.tx*T+8;S.y=ex.ty*T+14;S.dir=ex.dir??S.dir;trail=[];hud();toast(C.maps[S.map].name);fire({enter:S.map});return}
+  const fl=S.forage&&S.forage[S.map];if(fl){const i=fl.findIndex(f=>f.x==tx&&f.y==ty);if(i>=0){const f=fl.splice(i,1)[0];S.inv[f.it]=(S.inv[f.it]||0)+1;toast('Znaleziono: '+C.items[f.it].n);hud()}}
   const enc=C.maps[S.map].enc;
   if(enc&&tileAt(S.map,tx,ty)==enc.tile&&S.party.some(c=>c.hp>0)){stepAcc+=moved;if(stepAcc>=T){stepAcc=0;if(Math.random()<enc.rate*(isNight()?1.3+S.threat*.1:1)){const list=isNight()?enc.night:enc.day;const tot=list.reduce((s,x)=>s+x[3],0);let r=Math.random()*tot,pick=list[0];for(const x of list){r-=x[3];if(r<=0){pick=x;break}}battle(pick[0],pick[1]+(Math.random()*(pick[2]-pick[1]+1)|0));return}}}
   for(const e of C.maps[S.map].ents||[]){if(check(e.if)&&Math.hypot(S.x-(e.x*T+8),S.y-(e.y*T+12))<14){mode='busy';S.y-=6;run(e.touch).then(()=>{if(mode=='busy')mode='play'});return}}
@@ -544,6 +581,7 @@ function drawWorld(){const m=C.maps[S.map],rows=m.rows,mw=rows[0].length*T,mh=ro
  else if(S.party[0]){const fx=S.x-10,fy=S.y-2,id=S.party[0].id;ents.push({y:fy,d:()=>{shadow(fx-cx,fy-cy);ctx.drawImage(cspr(id,fr),Math.round(fx-8-cx),Math.round(fy-15-cy))}})}
  for(const n of npcsOn(S.map)){const look=C.looks[n.look]||LOOKS.boy;ents.push({y:n.y*T+14,d:()=>{shadow(n.x*T+8-cx,n.y*T+14-cy);ctx.drawImage(sprites(n.look,look)[n.face??n.dir][0],n.x*T-cx,n.y*T-1-cy)}})}
  const glows=[];
+ for(const f of (S.forage&&S.forage[S.map])||[]){const ic=iconCv(f.it);if(ic){const tw=Math.sin(anim*4+f.x*3)>.85;ents.push({y:f.y*T+4,d:()=>{ctx.drawImage(ic,f.x*T-cx,f.y*T-cy);if(tw){ctx.fillStyle='#fff';ctx.fillRect(f.x*T+12-cx,f.y*T+2-cy,1,1)}}})}}
  for(const e of m.ents||[])if(check(e.if)){const bob=Math.sin(anim*3)*2;ents.push({y:e.y*T+12,d:()=>{ctx.drawImage(cspr(e.sprite,fr),e.x*T-cx,e.y*T-6-cy+bob)}});glows.push([e.x*T+8-cx,e.y*T+2-cy,40,'rgba(120,255,200,.35)'])}
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  // darkness + lights
@@ -579,9 +617,9 @@ let gender='m';
 $('gm').onclick=()=>{gender='m';$('gm').classList.add('sel');$('gf').classList.remove('sel');if($('pname').value=='Jagna')$('pname').value='Janek'};
 $('gf').onclick=()=>{gender='f';$('gf').classList.add('sel');$('gm').classList.remove('sel');if($('pname').value=='Janek')$('pname').value='Jagna'};
 function showPlay(){$('title').classList.add('hide');for(const id of['hud','quest','hotbar','toolname','abtn','mbtn'])$(id).classList.remove('hide');if(matchMedia('(pointer:coarse)').matches)$('joyhint').classList.remove('hide');mode='play';hud();guardBack()}
-$('newg').onclick=async()=>{S=newState(($('pname').value||'Janek').trim().slice(0,14),gender);startQuests();S.journal.push('List od ciotki Wiesławy: '+C.intro.slice(1).map(l=>plain(fmt(l[1]))).join(' '));showPlay();await say(C.intro);hud()};
-$('cont').onclick=()=>{S=loadSave();if(!S)return;startQuests();showPlay()};
-function boot(d){if(d&&d.S&&d.S.v==1){S=d.S;startQuests();showPlay();return}if(loadSave())$('cont').classList.remove('hide')}
+$('newg').onclick=async()=>{S=newState(($('pname').value||'Janek').trim().slice(0,14),gender);startQuests();rollDaily();S.journal.push('List od ciotki Wiesławy: '+C.intro.slice(1).map(l=>plain(fmt(l[1]))).join(' '));showPlay();await say(C.intro);hud()};
+$('cont').onclick=()=>{S=loadSave();if(!S)return;startQuests();if(!S.jobs)rollDaily();showPlay()};
+function boot(d){if(d&&d.S&&d.S.v==1){S=d.S;startQuests();if(!S.jobs)rollDaily();showPlay();return}if(loadSave())$('cont').classList.remove('hide')}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S&&mode!='battle'?{S}:{});
 if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});

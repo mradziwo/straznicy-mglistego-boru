@@ -74,7 +74,7 @@ OSTOJA.add({
    "T...HwDwH.....=====HwHDwH......T",
    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"],
    exits:[{x:0,y:10,to:'farm',tx:30,ty:10,dir:2}],
-   signs:[{x:8,y:9,lines:[['','Tablica ogłoszeń. ZLECENIE: Bagienny Ognik na moczarach za zagrodą Wiesławy. Dwóch furmanów zaginionych. Nagroda: 150 srebrników. Pytać o Radomira.']]},{x:17,y:12,lines:[['','Studnia. Ktoś wyrył na [[cembrowinie|cembrowina]]: „Nie idź za światłem”.']]},{door:1,lines:[['','Drzwi są zamknięte na [[skobel]]. Ze środka czuć dym i kapustę.']]}]
+   signs:[{x:8,y:9,board:1},{x:17,y:12,lines:[['','Studnia. Ktoś wyrył na [[cembrowinie|cembrowina]]: „Nie idź za światłem”.']]},{door:1,lines:[['','Drzwi są zamknięte na [[skobel]]. Ze środka czuć dym i kapustę.']]}]
   },
   forest:{name:'Skraj Mglistego Boru',dark:.12,rows:[
    "TTTTTTTTTTTTTTT=TTTTTTTTTTTTTTTT",
@@ -142,7 +142,7 @@ OSTOJA.add({
     ['give','s_rz',6],['money',40],['journal','Dziennik Wiesławy, strona 1: „Siedem pieczęci, siedem kluczy. Klucz do pierwszej nosi ten, kto nią gardzi. Nie ufaj ludziom bez cienia”.'],
     ['say',[['Żarek','Wybierz motykę i spulchnij ziemię na grządkach na wschód od domu. Potem nasiona, potem konewka.']]]]},
    {text:'Zasiej i podlej 4 grządki ({w}/4)',on:{watered:4},do:[
-    ['say',[['Żarek','Dobra robota. Za dwa poranki będą rzodkiewki.'],['Żarek','Teraz idź do wsi, na wschód od zagrody. Poszukaj Radomira, starego łowcy. Wiesława mu ufała.'],['Żarek','Prawie zawsze.']]]]},
+    ['say',[['Żarek','Dobra robota. Za dwa poranki będą rzodkiewki.'],['Żarek','Teraz idź do wsi, na wschód od zagrody. Poszukaj Radomira, starego łowcy. Wiesława mu ufała.'],['Żarek','Prawie zawsze.'],['Żarek','A jak rzodkiewki będą rosły, nie siedź bezczynnie. We wsi na tablicy ogłoszeń co rano wiszą nowe [[zlecenia|zlecenie]], a w borze rosną grzyby i jagody. Wszystko można sprzedać Bożenie.']]]]},
    {text:'Znajdź Radomira we wsi na wschód od zagrody',on:{talk:'radomir'},do:[
     ['say',[['','Wysoki mężczyzna w znoszonym skórzanym płaszczu. Przez policzek biegną mu trzy blizny.'],
      ['Radomir','Więc to ty jesteś krew Wiesławy. Masz jej oczy. I tę samą głupią odwagę, skoro tu {g:przyjechałeś|przyjechałaś}.'],
