@@ -5,7 +5,9 @@ New areas, characters, creatures, riddles and quests are plain JSON. A pack is m
 Two ways to add one:
 
 1. **In game:** Menu → Kreator przygód → edit the JSON (the "Szablon: Chata Zielarki" button loads a working example) → Zastosuj paczkę. Stored in the browser.
-2. **In the repo:** add the content to `BASE` in `src/index.html` (same format), commit and push. CI checks and deploys it.
+2. **In the repo:** add a file `src/content/chN.js` that calls `OSTOJA.add({...})` with the same format, add a `<script>` tag for it in `src/index.html` before `js/game.js`, commit and push. CI checks every reference (maps, NPCs, riddles, items, creatures) and deploys it.
+
+A quest with `after: "questId"` starts automatically when that quest is finished, which is how chapters chain.
 
 ## Pack fields
 
