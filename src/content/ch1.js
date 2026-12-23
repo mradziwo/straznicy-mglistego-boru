@@ -10,7 +10,7 @@ OSTOJA.add({
  items:{
   motyka:{n:'Motyka',tool:'hoe'},konewka:{n:'Konewka',tool:'water'},
   s_rz:{n:'Nasiona rzodkiewki',seed:'rzodkiewka'},s_cz:{n:'Nasiona czosnku',seed:'czosnek'},
-  rzodkiewka:{n:'Rzodkiewka',food:15,bait:1},czosnek:{n:'Czosnek',food:5,ward:18},
+  rzodkiewka:{n:'Rzodkiewka',food:15,bait:1,price:25},czosnek:{n:'Czosnek',food:5,ward:18,price:40},mech:{n:'Mech leśny',price:15},popiol:{n:'Popiół z paleniska',price:12},
   napar:{n:'Napar z rumianku',heal:16},odlamek:{n:'Odłamek pieczęci',key:1},cwiek:{n:'Żelazny ćwiek',key:1}
  },
  moves:{
@@ -20,8 +20,8 @@ OSTOJA.add({
   zimny:{n:'Zimny płomień',el:'duch',pow:8},blask:{n:'Zwodniczy blask',el:'duch',pow:3,daze:.5},topiel:{n:'Wołanie topieli',el:'duch',pow:12}
  },
  species:{
-  zarek:{n:'Żarek',el:'ogien',hp:26,moves:['iskra','ogrzanie','zar']},
-  mchowik:{n:'Mchowik',el:'ziemia',hp:24,moves:['pnacze','kora','zarodniki'],likes:'rzodkiewka'},
+  zarek:{n:'Żarek',el:'ogien',hp:26,moves:['iskra','ogrzanie','zar'],yield:'popiol'},
+  mchowik:{n:'Mchowik',el:'ziemia',hp:24,moves:['pnacze','kora','zarodniki'],likes:'rzodkiewka',yield:'mech'},
   cieniak:{n:'Cieniak',el:'mrok',hp:22,moves:['szpon','zaslona']},
   ognik:{n:'Bagienny Ognik',el:'duch',hp:58,moves:['zimny','blask','topiel'],boss:1,glow:1}
  },
@@ -36,7 +36,7 @@ OSTOJA.add({
    "T.....=........................T",
    "T.....=......pppppppppp....,...T",
    "T..,..=......pppppppppp........T",
-   "T.....=......pppppppppp........T",
+   "T.K...=......pppppppppp........T",
    "T.....=......pppppppppp..T.....T",
    "T.....==========================",
    "T.....=.......,................T",
@@ -50,7 +50,7 @@ OSTOJA.add({
    "T...,..........=...........T...T",
    "TTTTTTTTTTTTTTT=TTTTTTTTTTTTTTTT"],
    exits:[{x:31,y:10,to:'village',tx:1,ty:10,dir:3},{x:15,y:20,to:'forest',tx:15,ty:1,dir:0}],
-   signs:[{x:2,y:13,lines:[['','Studnia. Woda jest lodowata i pachnie żelazem.']]},{x:11,y:4,lines:[['','Popiół w palenisku jest wciąż ciepły.']]},{x:15,y:14,lines:[['','Omszały kamień z wyrytymi znakami. Bije od niego chłód, choć słońce grzeje.']]},{x:6,y:4,sleep:1}]
+   signs:[{x:2,y:13,lines:[['','Studnia. Woda jest lodowata i pachnie żelazem.']]},{x:11,y:4,lines:[['','Popiół w palenisku jest wciąż ciepły.']]},{x:15,y:14,lines:[['','Omszały kamień z wyrytymi znakami. Bije od niego chłód, choć słońce grzeje.']]},{x:6,y:4,sleep:1},{x:2,y:8,lines:[['','Koryto dla stworzeń z Ostoi.']]}]
   },
   village:{name:'Wólka Ciernista',rows:[
    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -107,7 +107,7 @@ OSTOJA.add({
   }
  },
  npcs:{
-  radomir:{name:'Radomir',look:'radomir',map:'village',x:10,y:9,dir:0,talk:[
+  radomir:{name:'Radomir',look:'radomir',map:'village',x:10,y:9,dir:0,if:{noflag:'zdrada'},talk:[
    {if:{qmax:['main',1]},lines:[['Radomir','Nie gadam z kimś, kto nie zna nawet własnego paleniska. Wracaj do zagrody, {g:chłopcze|dziewczyno}.']]},
    {if:{q:['main',2]},lines:[['Radomir','Wiesława zawsze najpierw obsiewała pole. Głodny strażnik to martwy strażnik. Wróć, jak coś zasiejesz.']]},
    {if:{q:['main',5]},lines:[['Radomir','Nocą, po dwudziestej. Głaz nad moczarami. I czosnek. Nie zapomnij o czosnku.']]},
@@ -169,7 +169,7 @@ OSTOJA.add({
     ['say',[['Żarek','„[[Strzeż|strzec]]”. Pieczęć prosi o pomoc. Pierwsza pękła. Gdy pęknie siedem, to, co śpi pod Ostoją, się obudzi.'],
      ['','W błocie przy kamieniu widać ślady ciężkich butów. Podnosisz żelazny [[ćwiek]] od podeszwy.'],
      ['Żarek','Ktoś tu był. Ktoś, kto wiedział, gdzie szukać. Kamienie nie pękają same, {name}.']]],
-    ['give','cwiek',1],['end']]}
+    ['give','cwiek',1],['note','Rozdział 1 ukończony']]}
   ]}
  },
  riddles:{
@@ -203,4 +203,41 @@ OSTOJA.add({
   ['Wiesława','Moją skrzynię otworzysz, gdy policzysz: jabłonie w moim sadzie, okna w ścianie mego domu, kamienie wokół ogniska i grządki w jednym rzędzie od północy do południa.'],
   ['Wiesława','W sadzie stoi stary kamień. Nie pozwól, by ktokolwiek go ruszył. I nie ufaj nikomu tylko dlatego, że jest miły.'],
   ['Wiesława','Zacznij od paleniska przy domu. Ono pamięta więcej niż ja. W.']]
+});
+
+// Rozdział 1: zadania poboczne (zielarka, dziad Ambroży) i Ostoja
+OSTOJA.add({
+ looks:{miroslawa:{skin:'#e8b890',hair:'#2a2a2a',coat:'#5a4a7a',coat2:'#44385e',pants:'#3a3040',boots:'#2b2220',long:1}},
+ npcs:{
+  miroslawa:{name:'Zielarka Mirosława',look:'miroslawa',map:'village',x:5,y:13,dir:0,talk:[
+   {if:{qdone:'zielarka'},lines:[['Zielarka Mirosława','Rumianek na sen, piołun na złe moce, mech na rany. Reszta to cierpliwość.']]},
+   {lines:[['Zielarka Mirosława','Las szepcze, że pieczęć drży. Las rzadko się myli.']]}]}
+ },
+ riddles:{
+  ciag:{title:'Liczby dziada Ambrożego',type:'code',len:2,prompt:'Ambroży kreśli patykiem w piachu:\n2, 3, 5, 9, 17, ?\n„Jaka liczba przyjdzie następna? Dziad nigdy się nie myli w rachunkach”.',answers:['33'],hints:['Sprawdź, o ile rośnie każda kolejna liczba.','Różnice to 1, 2, 4, 8... Każda jest dwa razy większa.','17 + 16 = 33.']},
+  ziola:{title:'Pytanie zielarki',type:'choice',prompt:'Mirosława pokazuje trzy pęczki ziół:\n„Które z nich zaparzysz komuś, kto nie może zasnąć ze strachu?”',choices:['Piołun','Rumianek','Pokrzywa'],answers:['Rumianek'],hints:['Szukasz zioła łagodnego, nie gorzkiego i nie parzącego.','Jego białe kwiatki z żółtym środkiem przypominają małe stokrotki.','Rumianek.'],learn:'rumianek'}
+ },
+ gloss:{
+  zielarka:'kobieta, która zna zioła i leczy nimi ludzi',
+  napar:'napój z ziół zalanych wrzątkiem',
+  rumianek:'zioło o białych kwiatach z żółtym środkiem, uspokaja i pomaga zasnąć',
+  'ciąg':'liczby ułożone po kolei według jakiejś reguły',
+  dziad:'stary człowiek; dawniej także wędrowny żebrak, który zna wiele opowieści'
+ },
+ quests:{
+  dziad:{title:'Rachunki [[dziada|dziad]]',auto:1,steps:[
+   {text:'Porozmawiaj z dziadem Ambrożym przy studni we wsi',on:{talk:'ambrozy'},do:[
+    ['say',[['Dziad Ambroży','A, {g:młodzian|panienka} od Wiesławy! Wiesława zawsze rozwiązywała moje zagadki. Zobaczymy, czy masz jej głowę.']]],
+    ['riddle','ciag'],
+    ['say',[['Dziad Ambroży','Trzydzieści trzy! Ha! Wiesława też tak odpowiedziała, tylko szybciej.'],['Dziad Ambroży','Masz, dwa napary. I coś ci powiem w sekrecie: Radomir pytał mnie wiosną, gdzie stoją stare kamienie w borze. Wszystkie siedem. Po co łowcy kamienie?']]],
+    ['give','napar',2]]}]},
+  zielarka:{title:'Zioła dla zielarki',auto:1,steps:[
+   {text:'Odwiedź zielarkę Mirosławę w południowej części wsi',on:{talk:'miroslawa'},do:[
+    ['say',[['Zielarka Mirosława','Ty jesteś nową {g:strażnikiem|strażniczką}? Wiesława przynosiła mi mech od swoich stworzeń i rzodkiewki na odwar.'],['Zielarka Mirosława','Ale zanim cokolwiek ci zdradzę, sprawdzę, czy znasz się na ziołach.']]],
+    ['riddle','ziola'],
+    ['say',[['Zielarka Mirosława','Dobrze. Przynieś mi dwie rzodkiewki i jeden mech leśny.'],['Zielarka Mirosława','Mech dostaniesz od mchowika, jeśli zamieszka w twojej Ostoi. Wsyp jedzenie do koryta przy domu, a rano stworzenia zostawią dary.']]]]},
+   {text:'Przynieś Mirosławie 2 rzodkiewki i 1 mech leśny (mech daje nakarmiony mchowik)',on:{talk:'miroslawa'},req:{items:[['rzodkiewka',2],['mech',1]]},fail:[['Zielarka Mirosława','Dwie rzodkiewki i mech. Mchowiki żyją w wysokiej trawie w borze. Poczęstuj jednego rzodkiewką w walce, a zamieszka u ciebie.']],do:[
+    ['take','rzodkiewka',2],['take','mech',1],['give','napar',3],
+    ['say',[['Zielarka Mirosława','Dziękuję. Weź trzy [[napary|napar]] z rumianku.'],['Zielarka Mirosława','I posłuchaj, bo powiem to tylko raz. W noc przed zniknięciem Wiesława była u mnie. Bała się. Mówiła, że ktoś wysoki, w skórzanym płaszczu, chodzi nocami do jej sadu.']]]]}]}
+ }
 });

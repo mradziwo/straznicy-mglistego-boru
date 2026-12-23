@@ -13,9 +13,9 @@ const stamp = (file, extra = s => s) => {
   if (!t.includes("'__VERSION__'")) throw new Error('Version placeholder missing in ' + file);
   writeFileSync(file, extra(t.replace("'__VERSION__'", JSON.stringify(version))));
 };
+writeFileSync('dist/version.json', JSON.stringify({ version }, null, 1));
 const walk = d => readdirSync(d).flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
 const files = ['./', ...walk('dist').map(f => './' + relative('dist', f).replaceAll('\\', '/')).filter(f => f !== './sw.js')];
 stamp('dist/js/game.js');
 stamp('dist/sw.js', t => t.replace('__FILES__', JSON.stringify(files)));
-writeFileSync('dist/version.json', JSON.stringify({ version }, null, 1));
 console.log('Built version', version, 'with', files.length, 'offline files');

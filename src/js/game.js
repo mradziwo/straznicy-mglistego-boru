@@ -48,7 +48,16 @@ def('r',2,(g,i)=>{grass(g,1200+i);circ(g,8,10,5.2,'#6c7076');circ(g,7,9,4,'#8b8f
 def('p',2,(g,i)=>{R(g,0,0,16,16,'#9a7048');const r=rng(i+1300);for(let k=0;k<16;k++)R(g,r()*16|0,r()*16|0,1,1,r()<.5?'#7e5a38':'#b08458');if(r()<.8){R(g,r()*12|0,r()*12|0,2,1,GR[1])}});
 const TILLED=mk(16,16,g=>{R(g,0,0,16,16,'#6e4a2c');for(let y=2;y<16;y+=4){R(g,1,y,14,1,'#54371f');R(g,1,y+1,14,1,'#84603c')}});
 const WET=mk(16,16,g=>{R(g,0,0,16,16,'#4a3020');for(let y=2;y<16;y+=4){R(g,1,y,14,1,'#36220f');R(g,1,y+1,14,1,'#5e4028')}});
-const SOLID=new Set([...'TaFRHwDWBOohCrX~']);
+def('v',3,(g,i)=>{R(g,0,0,16,16,'#4a4048');const r=rng(i+1500);for(let k=0;k<14;k++)R(g,r()*16|0,r()*16|0,2,1,r()<.5?'#3c343a':'#5a5058');if(i==2){R(g,5,6,3,2,'#e8e4ec');R(g,6,5,1,1,'#ffffff')}});
+def('V',2,(g,i)=>{R(g,0,0,16,16,'#241e24');const r=rng(i+1600);for(let k=0;k<8;k++){const x=r()*13|0,y=r()*13|0;R(g,x,y,4,3,'#342c34');R(g,x,y,4,1,'#463c46')}R(g,0,14,16,2,'#140f14')});
+def('G',2,(g,i)=>{grass(g,1700+i);R(g,4,14,9,2,'#0003');R(g,5,3,7,11,'#8b8f96');R(g,6,2,5,1,'#8b8f96');R(g,5,3,2,11,'#a8adb4');R(g,7,5,3,1,'#4a4e56');R(g,8,4,1,4,'#4a4e56');if(i)R(g,6,9,5,1,'#4a4e56')});
+def('n',3,(g,i)=>{R(g,0,0,16,16,'#e6eef4');const r=rng(i+1800);for(let k=0;k<12;k++)R(g,r()*16|0,r()*16|0,1,1,r()<.5?'#cfdbe6':'#ffffff')});
+def('N',2,(g,i)=>{g.drawImage(TILE.n[i],0,0);R(g,7,12,2,4,'#5a3a22');for(let k=0;k<4;k++){const x=6-Math.floor(k*1.5);R(g,x,2+k*3,4+k*3,3,'#2a5a4a');R(g,x,2+k*3,4+k*3,1,'#f4f8fc')}});
+def('K',1,g=>{grass(g,1900);R(g,2,8,12,6,'#6a4224');R(g,2,8,12,2,'#8a5a30');R(g,3,9,10,2,'#c8b070');R(g,3,14,1,2,'#3a2617');R(g,12,14,1,2,'#3a2617')});
+def('f',2,(g,i)=>{grass(g,2000);for(let a=0;a<6;a++)R(g,3+a*2,12,2,3,'#5a3a22');R(g,4,6-i,8,7+i,'#e8602a');R(g,6,3-i,4,6,'#f8b03a');R(g,7,1,2,4,'#ffe080')});
+def('z',2,(g,i)=>{R(g,0,0,16,16,'#d8c08a');const r=rng(i+2100);for(let k=0;k<14;k++)R(g,r()*16|0,r()*16|0,1,1,r()<.5?'#c4aa74':'#ead4a0')});
+def('A',1,g=>{R(g,0,0,16,16,'#3a2e3a');R(g,2,4,12,10,'#6c6070');R(g,2,4,12,2,'#8a7e90');R(g,6,7,4,4,'#c07af0');R(g,7,8,2,2,'#f0d0ff')});
+const SOLID=new Set([...'TaFRHwDWBOohCrX~VGNKfA']);
 
 // ---------- crops
 const CROPS={rzodkiewka:{days:2,col:'#d8304a'},czosnek:{days:3,col:'#f2eee0'}};
@@ -87,6 +96,17 @@ const CPAINT={
  mchowik:(g,f)=>{circ(g,8,10.5,5,'#3f7a2e');circ(g,8,10,4.4,'#5a9a3c');R(g,5,8,1,1,'#8cc65a');R(g,10,12,1,1,'#8cc65a');R(g,8,13,1,1,'#8cc65a');R(g,2,6-f,3,2,'#6abf4a');R(g,11,6+f,3,2,'#6abf4a');circ(g,8,5,2.6,'#c83a2a');R(g,7,4,1,1,'#fff');R(g,9,5,1,1,'#fff');R(g,8,6,1,2,'#e8dcc0');R(g,6,10,1,1,'#f8e870');R(g,9,10,1,1,'#f8e870')},
  cieniak:(g,f)=>{circ(g,8,8,5,'#2a1d3a');circ(g,8,7.5,4.2,'#3b2a52');R(g,4,11,2,3+f,'#3b2a52');R(g,7,12,2,3-f,'#3b2a52');R(g,10,11,2,3+f,'#3b2a52');R(g,6,7,2,1,'#ff5a5a');R(g,9,7,2,1,'#ff5a5a');R(g,6,6,1,1,'#ffb0a0');R(g,3,4,1,2,'#3b2a52');R(g,12,4,1,2,'#3b2a52')},
  ognik:(g,f)=>{circ(g,8,7,5.4,'#5fd0a8');circ(g,8,7,4.4,'#b8ffe0');circ(g,8,6.5,2.6,'#ffffff');R(g,7,12,2,2+f,'#8ff0c8');R(g,6,13+f,1,2,'#5fd0a8');R(g,9,14-f,1,1,'#5fd0a8');R(g,6,6,1,2,'#1f4a4a');R(g,9,6,1,2,'#1f4a4a');R(g,7,9,2,1,'#1f4a4a')},
+ rosiczka:(g,f)=>{circ(g,8,10.5,4.6,'#2a6a9a');circ(g,8,10,4,'#4aa0d8');R(g,7,3+f,2,4,'#4aa0d8');R(g,8,2+f,1,2,'#9ad8f8');R(g,6,8,1,2,'#d8f4ff');R(g,6,10,1,1,'#102030');R(g,9,10,1,1,'#102030');R(g,7,12,2,1,'#20507a')},
+ topielczyk:(g,f)=>{circ(g,8,9.5,5,'#2e4a3a');circ(g,8,9,4.4,'#4a7a5a');R(g,4,13,2,2+f,'#4a7a5a');R(g,10,13,2,2-f,'#4a7a5a');R(g,5,4,6,2,'#2a3a2a');R(g,6,8,1,2,'#e8f070');R(g,9,8,1,2,'#e8f070');R(g,6,12,4,1,'#1a2a1a');R(g,3,5,1,3,'#6a9a4a')},
+ kamieniuch:(g,f)=>{R(g,3,5,10,10,'#5c5a60');R(g,4,4,8,1,'#7a7880');R(g,3,5,3,9,'#7a7880');R(g,1,8+f,2,5,'#5c5a60');R(g,13,8-f,2,5,'#5c5a60');R(g,6,8,1,1,'#f0a040');R(g,9,8,1,1,'#f0a040');R(g,5,14,2,2,'#3c3a40');R(g,9,14,2,2,'#3c3a40');R(g,7,6,3,1,'#e8e4ec')},
+ gnilec:(g,f)=>{circ(g,8,9,5.6,'#2a2a1a');circ(g,8,8.5,4.8,'#4a4a2a');R(g,5,7,2,2,'#c8e040');R(g,9,7,2,2,'#c8e040');R(g,5,11,6,1,'#1a1a0a');R(g,2,12+f,3,3,'#4a4a2a');R(g,11,12-f,3,3,'#4a4a2a');R(g,7,2,2,3,'#6a6a3a')},
+ iskrzyk:(g,f)=>{circ(g,8,9,3,'#3a2a1a');R(g,5,6,2,2,'#c8d8f0');R(g,9,6,2,2,'#c8d8f0');circ(g,8,12,2.4+f*.4,'#f8e040');R(g,7,12,2,1,'#fff8c0');R(g,7,8,1,1,'#fff');R(g,9,8,1,1,'#fff')},
+ rarog:(g,f)=>{R(g,6,5,4,8,'#d8501a');R(g,7,4,3,2,'#e87a2a');R(g,10,5,2,1,'#f8c040');R(g,8,5,1,1,'#1a1a1a');R(g,1,6-f*2,5,3,'#f08a24');R(g,10,6-f*2,5,3,'#f08a24');R(g,1,6-f*2,5,1,'#ffd25a');R(g,10,6-f*2,5,1,'#ffd25a');R(g,6,13,1,3,'#f8b03a');R(g,9,13,1,3,'#f8b03a');R(g,7,14,2,2,'#ffe080')},
+ szeptucha:(g,f)=>{R(g,7,5,2,8,'#5a4a6a');R(g,2,4+f,5,6,'#b8a8d0');R(g,9,4+f,5,6,'#b8a8d0');R(g,3,5+f,2,2,'#6a5a8a');R(g,11,5+f,2,2,'#6a5a8a');R(g,6,3,1,2,'#5a4a6a');R(g,9,3,1,2,'#5a4a6a');R(g,7,6,1,1,'#f0e0ff');R(g,8,6,1,1,'#f0e0ff')},
+ strzyga:(g,f)=>{circ(g,8,8,5.5,'#c8c8d0');circ(g,8,7.5,4.6,'#e8e8f0');R(g,5,6,2,3,'#1a1a2a');R(g,9,6,2,3,'#1a1a2a');R(g,6,7,1,1,'#ff4040');R(g,10,7,1,1,'#ff4040');R(g,7,11,2,2,'#8a8a90');R(g,3,12+f,3,3,'#c8c8d0');R(g,10,12-f,3,3,'#c8c8d0');R(g,4,2,2,3,'#c8c8d0');R(g,10,2,2,3,'#c8c8d0')},
+ wichrak:(g,f)=>{circ(g,8,10,4.5,'#d8d0c0');circ(g,8,9.5,3.8,'#f0ece0');R(g,5,1,2,6,'#d8d0c0');R(g,9,1+f,2,6,'#d8d0c0');R(g,6,2,1,4,'#f0c0c0');R(g,6,9,1,1,'#1a1a1a');R(g,9,9,1,1,'#1a1a1a');R(g,1,7+f,3,1,'#a8d8f8');R(g,12,8-f,3,1,'#a8d8f8')},
+ zmarzlak:(g,f)=>{R(g,3,7,10,6,'#a8c8e0');R(g,3,7,10,1,'#e0f0ff');R(g,11,4,4,5,'#a8c8e0');R(g,12,3,1,2,'#e0f0ff');R(g,14,3,1,2,'#e0f0ff');R(g,13,6,1,1,'#2050a0');R(g,4,13,2,3-f,'#80a8c8');R(g,10,13,2,2+f,'#80a8c8');R(g,1,6+f,2,2,'#e0f0ff')},
+ bezimienny:(g,f)=>{circ(g,8,8,7,'#120a18');circ(g,8,8,6,'#24142e');R(g,4,6,2,1,'#c07af0');R(g,10,6,2,1,'#c07af0');R(g,7,9+f,2,1,'#c07af0');R(g,5,11,6,1,'#c07af0');R(g,1,12+f,2,4,'#24142e');R(g,13,12-f,2,4,'#24142e')},
  blob:(g,f,o)=>{circ(g,8,10.5,5,o.dark||'#333');circ(g,8,10,4.4,o.body||'#888');R(g,6,8,2,1,o.light||'#bbb');R(g,6,10,1,2,'#111');R(g,9,10,1,2,'#111');R(g,4,4+f,2,3,o.body||'#888');R(g,10,4-f,2,3,o.body||'#888')}
 };
 const CSPR={};
@@ -156,7 +176,7 @@ function buildContent(){
  C=JSON.parse(JSON.stringify(BASE));
  for(const p of loadPacks()){
   if(validatePack(p).length)continue;
-  for(const k of['items','moves','species','looks','maps','npcs','quests','riddles','gloss'])Object.assign(C[k],p[k]||{});
+  for(const k of['items','moves','species','looks','maps','npcs','quests','riddles','gloss','endings'])Object.assign(C[k],p[k]||{});
   for(const t of p.patch||[]){const m=C.maps[t.map];if(m&&m.rows[t.y]){const r=m.rows[t.y];m.rows[t.y]=r.slice(0,t.x)+t.ch+r.slice(t.x+1)}}
   for(const e of p.exits||[]){const m=C.maps[e.map];if(m)(m.exits=m.exits||[]).push(e)}
  }
@@ -178,7 +198,7 @@ const HOT=['motyka','konewka','s_rz','s_cz','rzodkiewka','czosnek','napar'];
 // ---------- map access
 function mapRows(id){return C.maps[id].rows}
 function tileAt(id,x,y){const k=id+':'+x+','+y;if(S&&S.tiles[k])return S.tiles[k];const r=mapRows(id)[y];if(!r||x<0||x>=r.length)return'.';return r[x]}
-function npcsOn(id){return Object.entries(C.npcs).filter(([k,n])=>n.map==id).map(([k,n])=>({id:k,...n}))}
+function npcsOn(id){return Object.entries(C.npcs).filter(([k,n])=>n.map==id&&(!n.if||check(n.if))).map(([k,n])=>({id:k,...n}))}
 function solidAt(x,y){const ch=tileAt(S.map,x,y);if(SOLID.has(ch))return true;for(const n of npcsOn(S.map))if(n.x==x&&n.y==y)return true;return false}
 const isNight=()=>S.t>=20*60||S.t<5*60;
 
@@ -190,8 +210,10 @@ function check(c){if(!c)return true;
  if(c.flag&&!S.flags[c.flag])return false;if(c.noflag&&S.flags[c.noflag])return false;
  if(c.night&&!isNight())return false;if(c.day&&isNight())return false;
  if(c.item&&(S.inv[c.item[0]]||0)<c.item[1])return false;
+ if(c.items&&c.items.some(([i,n])=>(S.inv[i]||0)<n))return false;
+ if(c.qdone&&!S.qdone[c.qdone])return false;
  return true}
-function startQuests(){let n=0;for(const[id,q]of Object.entries(C.quests))if(q.auto&&S.qs[id]==null&&!S.qdone[id]&&(!q.after||S.qdone[q.after])){S.qs[id]=0;n++;if(q.after&&q.start)setTimeout(()=>toast(`Nowy rozdział: ${q.title}`),300)}return n}
+function startQuests(){let n=0;for(const[id,q]of Object.entries(C.quests))if(q.auto&&S.qs[id]==null&&!S.qdone[id]&&(!q.after||S.qdone[q.after])){S.qs[id]=0;n++;if(q.after)setTimeout(async()=>{toast(`Nowy rozdział: ${plain(q.title)}`);if(q.onStart){await sleep(400);await run(q.onStart)}},600)}return n}
 function matches(on,ev){if(!on)return false;
  if(on.talk&&ev.talk==on.talk)return true;
  if(on.use&&ev.use&&on.use[0]==ev.use[0]&&on.use[1]==ev.use[1]&&on.use[2]==ev.use[2])return true;
@@ -204,7 +226,7 @@ async function fire(ev){
   if(st.req&&!check(st.req)){if(st.fail)await say(st.fail);return true}
   const ok=await run(st.do||[]);if(ok===false)return true;
   S.qs[id]=s+1;if(S.qs[id]>=q.steps.length){S.qdone[id]=1;delete S.qs[id]}
-  if(S.qdone[id]){toast(`Zadanie ukończone: ${q.title}`);startQuests()}hud();return true}
+  if(S.qdone[id]){toast(`Zadanie ukończone: ${plain(q.title)}`);startQuests()}hud();return true}
  return false}
 async function run(acts){for(const a of acts){const[k,...p]=a;
  if(k=='say')await say(p[0]);
@@ -219,7 +241,13 @@ async function run(acts){for(const a of acts){const[k,...p]=a;
  else if(k=='battle'){const won=await battle(p[0],p[1]);if(!won)return false}
  else if(k=='riddle'){const ok=await riddle(p[0]);if(!ok)return false}
  else if(k=='journal'){S.journal.push(p[0]);toast('Nowy wpis w dzienniku')}
- else if(k=='end')showEnd();
+ else if(k=='end')showEnd(p[0]);
+ else if(k=='lose'){const i=S.party.findIndex(c=>c.id==p[0]);if(i>=0)S.party.splice(i,1);else{const j=S.box.findIndex(c=>c.id==p[0]);if(j>=0)S.box.splice(j,1)}if(!S.party.length&&S.box.length)S.party.push(S.box.shift())}
+ else if(k=='warp'){await fade();S.map=p[0];S.x=p[1]*T+8;S.y=p[2]*T+14;S.dir=p[3]??0;trail=[];toast(C.maps[S.map].name)}
+ else if(k=='season'){const d=p[0]*14+1;if(S.day<d){S.day=d;S.t=360}toast(SEASONS[p[0]%4]+(p[0]>=4?', rok 2':''))}
+ else if(k=='heal'){for(const c of S.party)c.hp=c.max}
+ else if(k=='choice'){const v=await choose(p[0],p[1],p[2].map(([l],i)=>[l,i]));const ok=await run(p[2][v][1]);if(ok===false)return false}
+ else if(k=='threat'){S.threat=Math.max(S.threat,p[0])}
  hud()}return true}
 
 // ---------- creatures
@@ -255,7 +283,8 @@ function riddle(id){return new Promise(res=>{const r=C.riddles[id];if(!r){res(tr
  const render=()=>{c.innerHTML='<h2 style="margin-top:0"></h2><p class="rp" style="white-space:pre-line;font-size:17px;line-height:1.5"></p><div id="rin"></div><p id="rmsg" style="color:#e0a060;min-height:1.2em"></p><div id="rh"></div><div class="row"><button id="rhint"></button><button id="rlater">Później</button></div>';
   c.querySelector('h2').textContent=r.title;c.querySelector('.rp').textContent=r.prompt;
   const rin=$('rin');
-  if(r.type=='choice'){rin.className='row';r.choices.forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.style.flexBasis='100%';b.onclick=()=>tryAns(ch);rin.appendChild(b)})}
+  if(r.type=='order'){let seq=[];const box=document.createElement('p');box.style.cssText='font-size:18px;min-height:1.4em;color:#ffd77a';rin.appendChild(box);const row=document.createElement('div');row.className='row';rin.appendChild(row);const show=()=>{box.textContent=seq.join(' → ')||'Stukaj w kolejności…'};show();r.choices.forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.onclick=()=>{seq.push(ch);show();if(seq.length==r.answers[0].split('|').length){const v=seq.join('|');seq=[];setTimeout(show,900);tryAns(v)}};row.appendChild(b)});const cl=document.createElement('button');cl.textContent='Od nowa';cl.onclick=()=>{seq=[];show()};rin.appendChild(cl)}
+  else if(r.type=='choice'){rin.className='row';r.choices.forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.style.flexBasis='100%';b.onclick=()=>tryAns(ch);rin.appendChild(b)})}
   else{rin.innerHTML='<div class="row"><input type="text" id="rans" autocomplete="off" autocapitalize="off"><button id="rgo" style="background:#7a3a22;flex:0 0 auto">Odpowiedz</button></div>';const i=$('rans');if(r.type=='code'){i.inputMode='numeric';i.maxLength=r.len||4;i.placeholder='• • • •'}else i.placeholder='odpowiedź';$('rgo').onclick=()=>tryAns(i.value);i.onkeydown=e=>{if(e.key=='Enter')tryAns(i.value)}}
   for(let k=0;k<st.hints;k++){const d=document.createElement('div');d.className='hint';d.textContent=r.hints[k];$('rh').appendChild(d)}
   const hb=$('rhint');if(st.hints<r.hints.length){const cost=hintCost(st.hints);hb.textContent=`${['Wskazówka','Mocniejsza wskazówka','Odpowiedź'][st.hints]} (${cost} śr)`;hb.disabled=S.money<cost;hb.onclick=()=>{S.money-=cost;st.hints++;hud();render()}}else hb.classList.add('hide');
@@ -268,7 +297,7 @@ function recordRiddle(st){S.rhist.push(st.tries==0&&st.hints==0?1:0);if(S.rhist.
 // ---------- shop
 async function shop(n){
  for(;;){const opts=n.shop.buy.map(([it,p])=>[`Kup: ${C.items[it].n} (${p} śr)`,['b',it,p]]);
-  const sellable=n.shop.sell.filter(([it])=>S.inv[it]>0);
+  const sellable=Object.entries(C.items).filter(([it,d])=>d.price&&S.inv[it]>0).map(([it,d])=>[it,d.price]);
   if(sellable.length)opts.push([`Sprzedaj plony (${sellable.reduce((s,[it,p])=>s+S.inv[it]*p,0)} śr)`,['s']]);
   opts.push(['Wyjdź',['x']]);
   const c=await choose(n.name,`Masz ${S.money} srebrników. Co podać?`,opts);
@@ -296,12 +325,12 @@ function moneyPressure(){ // economy check: hoarding a lot of silver makes the m
  return 1+Math.max(0,S.threat-2)*.1}
 
 // ---------- battle
-const EFF={ogien:{ziemia:1.5,woda:.67},ziemia:{woda:1.5,ogien:.67},woda:{ogien:1.5,ziemia:.67},mrok:{duch:1.5},duch:{mrok:1.5}};
+const EFF={ogien:{ziemia:1.5,woda:.67,powietrze:1.5},ziemia:{woda:1.5,ogien:.67,powietrze:.67},woda:{ogien:1.5,ziemia:.67},powietrze:{ziemia:1.5,ogien:.67},mrok:{duch:1.5},duch:{mrok:1.5}};
 let B=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function blog(m){$('blog').textContent=m}
 function hpBox(el,c,label){const sp=C.species[c.id];el.innerHTML=`<div><b></b> <span class="tag"></span> <span style="float:right">${Math.max(0,Math.ceil(c.hp))}/${c.max}</span></div><div class="bar"><i style="width:${Math.max(0,c.hp/c.max*100)}%"></i></div>`;el.querySelector('b').textContent=(label||'')+sp.n;el.querySelector('.tag').textContent=`poz. ${c.lvl} · ${ELN[sp.el]||sp.el}`}
-const ELN={ogien:'ogień',ziemia:'ziemia',woda:'woda',mrok:'mrok',duch:'duch'};
+const ELN={ogien:'ogień',ziemia:'ziemia',woda:'woda',mrok:'mrok',duch:'duch',powietrze:'powietrze'};
 function bui(){hpBox($('ehp'),B.e,'');hpBox($('ahp'),B.a(),'')}
 function battle(id,lvl){return new Promise(res=>{
  const sp=C.species[id];const th=S.threat;const e=mkC(id,lvl+(sp.boss?Math.floor(th/2):th));
@@ -363,11 +392,12 @@ function endBattle(won=true){document.body.classList.remove('fight');$('battle')
 // ---------- day cycle
 function wateredCount(){if(!S)return 0;return Object.values(S.plots).filter(p=>p.c&&p.w).length+(S.flags.wcount||0)}
 function newDay(){
+ const prod=[];if(S.flags.fed){for(const c of [...S.party,...S.box]){const y=C.species[c.id].yield;if(y){S.inv[y]=(S.inv[y]||0)+1;prod.push(C.items[y].n)}}S.flags.fed=0}S.flags.prod=prod.length?'Stworzenia z Ostoi dały: '+prod.join(', '):'';
  for(const p of Object.values(S.plots)){if(p.c&&p.w)p.s++;p.w=0}
  S.flags.wcount=(S.flags.wcount||0)+0; S.day++;S.t=360;S.energy=100;
  for(const c of S.party)c.hp=c.max;for(const c of S.box)c.hp=c.max;
  S.map='farm';S.x=6*T+8;S.y=5*T+14;S.dir=0;trail=[];save()}
-async function sleepNow(){await fade();const before=wateredCount();S.flags.wcount=Math.max(S.flags.wcount||0,before);newDay();toast(`Dzień ${S.day}. Gra zapisana.`);hud()}
+async function sleepNow(){await fade();const before=wateredCount();S.flags.wcount=Math.max(S.flags.wcount||0,before);newDay();toast(`Dzień ${S.day}. Gra zapisana.`+(S.flags.prod?' '+S.flags.prod+'.':''));hud()}
 async function faint(msg){const lost=Math.round(S.money*.25);S.money-=lost;await fade();S.flags.wcount=Math.max(S.flags.wcount||0,wateredCount());newDay();await say([['',msg],['',`Budzisz się we własnym łóżku. Nie pamiętasz, jak ${G('wróciłeś','wróciłaś')}. Brakuje ${lost} srebrników.`]]);hud()}
 let fadeA=0;function fade(){return new Promise(r=>{let a=0;const i=setInterval(()=>{a+=.08;fadeA=Math.min(1,a);if(a>=1.4){clearInterval(i);const j=setInterval(()=>{fadeA-=.1;if(fadeA<=0){fadeA=0;clearInterval(j)}},30);r()}},30)})}
 
@@ -380,7 +410,7 @@ function facing(){const d=[[0,1],[0,-1],[-1,0],[1,0]][S.dir];return[Math.floor((
 function ctxAction(){const[fx,fy]=facing();const n=npcsOn(S.map).find(n=>n.x==fx&&n.y==fy);if(n)return['talk',n];const ch=tileAt(S.map,fx,fy);
  if(ch=='p'){const p=S.plots[fx+','+fy];const it=HOT[S.tool];if(p&&p.c&&p.s>=CROPS[p.c].days)return['harvest'];if(it=='motyka'&&!p)return['till'];if(it=='konewka'&&p&&!p.w)return['water'];if(C.items[it].seed&&p&&!p.c&&S.inv[it]>0)return['plant']}
  const sign=(C.maps[S.map].signs||[]).find(s=>s.x==fx&&s.y==fy)||(ch=='D'?(C.maps[S.map].signs||[]).find(s=>s.door):null);
- if(sign||'hOoBWCDX'.includes(ch))return['use',sign,fx,fy,ch];
+ if(sign||'hOoBWCDXKGAf'.includes(ch))return['use',sign,fx,fy,ch];
  const it=HOT[S.tool];if(C.items[it].food&&S.inv[it]>0)return['eat'];return null}
 const ALABEL={talk:'Rozmawiaj',harvest:'Zbierz',till:'Kop',water:'Podlej',plant:'Sadź',use:'Zbadaj',eat:'Zjedz'};
 async function doAction(){if(mode!='play')return;const a=ctxAction();if(!a)return;const[fx,fy]=facing();
@@ -393,6 +423,7 @@ async function doAction(){if(mode!='play')return;const a=ctxAction();if(!a)retur
  if(a[0]=='eat'){const it=HOT[S.tool];S.inv[it]--;S.energy=Math.min(100,S.energy+C.items[it].food);toast(`Zjadasz: ${C.items[it].n}. +${C.items[it].food} sił`);hud();return}
  if(a[0]=='use'){if(await fire({use:[S.map,fx,fy]}))return;const s=a[1];
   if(s&&s.sleep){const c=await choose('','Iść spać do rana? Gra zostanie zapisana.',[['Śpij',1],['Jeszcze nie',0]]);if(c)await sleepNow();return}
+  if(a[4]=='K'){if(S.flags.fed)return say([['','Koryto jest pełne. Stworzenia już jedzą.']]);const food=['rzodkiewka','czosnek'].find(f=>S.inv[f]>0);if(!food)return say([['','Koryto jest puste. Wsyp rzodkiewkę, a rano stworzenia z Ostoi zostawią dary.']]);S.inv[food]--;S.flags.fed=1;hud();return say([['','Wsypujesz do koryta: '+C.items[food].n+'. Stworzenia z Ostoi schodzą się z cieni. Rano zostawią dary.']])}
   if(a[4]=='C'){const n=npcsOn(S.map).find(n=>n.shop);if(n){await shop(n);return}}
   if(s)await say(s.lines);else if(a[4]=='X')await say([['','Skrzynia Wiesławy. Zostało w niej tylko kilka suchych liści piołunu.']]);else if(a[4]=='o')await say([['','Pęknięty kamień pieczęci. Fioletowe światło pulsuje jak serce.']]);return}}
 function faceNpc(n){const dx=S.x/T-(n.x+.5),dy=(S.y-8)/T-(n.y+.5);n.face=Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?0:1)}
@@ -415,7 +446,7 @@ $('mbtn').onclick=()=>{if(mode=='play')openMenu()};
 // ---------- HUD
 function hud(){if(!S)return;const h=Math.floor(S.t/60)%24,m=Math.floor(S.t%60/10)*10;
  $('hud').innerHTML=`Dzień <b>${S.day}</b> · ${SEASONS[Math.floor((S.day-1)/14)%4]} · <b>${h}:${String(m).padStart(2,'0')}</b><br>${S.money} śr · <span id="threat">${S.threat?'Groza '+'I'.repeat(S.threat):''}</span><div class="bar"><i style="width:${S.energy}%"></i></div>`;
- const qs=Object.entries(S.qs).map(([id,s])=>{const q=C.quests[id];return q&&q.steps[s]?[q.title,plain(fmt(q.steps[s].text))]:null}).filter(Boolean);
+ const qs=Object.entries(S.qs).map(([id,s])=>{const q=C.quests[id];return q&&q.steps[s]?[plain(q.title),plain(fmt(q.steps[s].text))]:null}).filter(Boolean);
  $('quest').innerHTML=qs.length?qs.slice(0,2).map(()=>'<div><small></small><span></span></div>').join(''):'<small>Brak zadań</small>';
  $('quest').querySelectorAll('div').forEach((d,i)=>{d.querySelector('small').textContent=qs[i][0];d.querySelector('span').textContent=qs[i][1]});
  const hb=$('hotbar');if(!hb.children.length)HOT.forEach((it,i)=>{const b=document.createElement('button');b.className='slot';b.style.backgroundImage=`url(${ICONURL[it]})`;b.setAttribute('aria-label',C.items[it].n);b.onclick=()=>{S.tool=i;hud()};b.appendChild(document.createElement('span'));hb.appendChild(b)});
@@ -426,21 +457,22 @@ let lastA='';function updA(){const a=mode=='play'?ctxAction():null;const l=a?ALA
 // ---------- menu
 function openMenu(){mode='menu';const m=$('menuc');const party=S.party.map(c=>`<li>${C.species[c.id].n}, poz. ${c.lvl}, ${Math.ceil(c.hp)}/${c.max} PŻ</li>`).join('')||'<li>Nikt jeszcze</li>';
  const inv=Object.entries(S.inv).filter(([k,v])=>v>0&&!C.items[k].tool).map(([k,v])=>`<li>${C.items[k].n} × ${v}</li>`).join('')||'<li>Pusto</li>';
- const qs=Object.entries(S.qs).map(([id,s])=>`<li><b>${C.quests[id].title}</b>: ${plain(fmt(C.quests[id].steps[s].text))}</li>`).join('')+Object.keys(S.qdone).map(id=>`<li style="opacity:.6">${C.quests[id]?.title||id}: ukończone</li>`).join('');
+ const qs=Object.entries(S.qs).map(([id,s])=>`<li><b>${esc(plain(C.quests[id].title))}</b>: ${plain(fmt(C.quests[id].steps[s].text))}</li>`).join('')+Object.keys(S.qdone).map(id=>`<li style="opacity:.6">${esc(plain(C.quests[id]?.title||id))}: ukończone</li>`).join('');
  const h=S.hist.slice(-4);
  m.innerHTML=`<h2 style="margin-top:0">${S.name} · ${C.maps[S.map].name}</h2>
  <p style="font-size:12px;opacity:.6">Wersja ${VERSION.startsWith('__')?'dev':VERSION}</p>
  <h2>Zadania</h2><ul>${qs||'<li>Brak</li>'}</ul>
- <h2>Drużyna</h2><ul>${party}</ul>${S.box.length?`<p>W Ostoi: ${S.box.map(c=>C.species[c.id].n).join(', ')}</p>`:''}
+ <h2>Drużyna</h2><ul>${party}</ul>${S.box.length?`<p>W Ostoi (stuknij, by przyjąć do drużyny lub zamienić z pierwszym):</p><div class="row">${S.box.map((c,i)=>`<button data-sw="${i}">${esc(C.species[c.id].n)} ${c.lvl}</button>`).join('')}</div>`:''}
  <h2>Plecak</h2><ul>${inv}</ul>
  <details><summary style="cursor:pointer;color:var(--acc);font-size:20px;margin:14px 0 6px">Rozmowy (ostatnie)</summary>${(S.log||[]).slice(-80).map(([w,t])=>`<p style="font-size:14px">${w?`<b>${esc(w)}:</b> `:''}${markEsc(t)}</p>`).join('')||'<p>Brak</p>'}</details>
  <h2>Dziennik</h2>${S.journal.map(j=>`<p class="hint">${esc(j)}</p>`).join('')}
  <h2>Słowniczek (${Object.keys(S.gloss).length})</h2><ul>${Object.keys(S.gloss).sort((a,b)=>a.localeCompare(b,'pl')).map(k=>`<li><b>${esc(k)}</b>: ${esc(C.gloss[k]||'')}</li>`).join('')||'<li>Stukaj w podkreślone słowa w rozmowach.</li>'}</ul>
  <h2>Groza boru: ${THREAT_NAMES[S.threat]}</h2><p>Bór obserwuje, jak walczysz. Gdy wygrywasz zbyt łatwo albo rozwiązujesz zagadki bez pomocy, stworzenia stają się silniejsze i sprytniejsze, bossowie zyskują nowe sztuczki, a wskazówki drożeją. Ostatnie walki: ${h.map(b=>b.win?Math.round(b.hpFrac*100)+'% PŻ':'porażka').join(', ')||'brak'}. Zagadki rozwiązane bez pomocy pod rząd: ${S.rhist.filter(x=>x).length}. Wygrane ${S.stats.wins}, porażki ${S.stats.losses}.</p>
- <div class="row"><button id="msave">Zapisz grę</button><button id="minst">Zainstaluj (offline)</button><button id="mkre">Kreator przygód</button></div>
+ <div class="row"><button id="msave">Zapisz grę</button><button id="minst">Zainstaluj (offline)</button><button id="mupd">Sprawdź aktualizację</button><button id="mkre">Kreator przygód</button></div>
  <div class="row"><button id="mtitle">Ekran tytułowy</button><button id="mclose" style="background:#7a3a22">Wróć do gry</button></div>`;
  $('menu').classList.remove('hide');
- $('msave').onclick=()=>{save();toast('Gra zapisana')};$('minst').onclick=install;$('mclose').onclick=closeMenu;$('mkre').onclick=openKreator;$('mtitle').onclick=()=>{save();location.reload()}}
+ m.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sw;const c=S.box[i];if(S.party.length<3){S.party.push(c);S.box.splice(i,1)}else{S.box[i]=S.party[0];S.party[0]=c}openMenu()});
+ $('msave').onclick=()=>{save();toast('Gra zapisana')};$('mupd').onclick=checkUpdate;$('minst').onclick=install;$('mclose').onclick=closeMenu;$('mkre').onclick=openKreator;$('mtitle').onclick=()=>{save();location.reload()}}
 const markEsc=t=>{let o='',i=0;t.replace(MARK,(m,w,k,at)=>{o+=esc(t.slice(i,at))+`<u class="gl" title="${esc(C.gloss[(k||w).toLowerCase()]||'')}">${esc(w)}</u>`;i=at+m.length;return m});return o+esc(t.slice(i))};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function closeMenu(){$('menu').classList.add('hide');mode='play'}
@@ -459,7 +491,9 @@ $('kclose').onclick=()=>{$('kreator').classList.add('hide');mode='play'};
 function PSPR_reset(){for(const k in CSPR)delete CSPR[k]}
 
 // ---------- end screen
-function showEnd(){mode='menu';const m=$('menuc');m.innerHTML=`<h1 style="font-size:34px">Koniec wersji demo</h1><p>Pierwsza pieczęć pękła, a ktoś ${G('ci','ci')} bliski kłamie. Rozdział 1 trwa dalej w pełnej grze: sześć kolejnych pieczęci, jezioro rusałek, Noc Kupały i Dziady.</p><p>Dzień ${S.day} · ${S.money} srebrników · drużyna: ${S.party.map(c=>C.species[c.id].n+' '+c.lvl).join(', ')} · Groza: ${THREAT_NAMES[S.threat]}</p><p>Możesz grać dalej: uprawiać pole, zaprzyjaźniać stworzenia i dodawać własne przygody w Kreatorze.</p><div class="row"><button id="mclose" style="background:#7a3a22">Graj dalej</button><button id="mkre">Kreator przygód</button></div>`;
+function showEnd(key){mode='menu';const m=$('menuc');const e=(C.endings||{})[key]||{title:'Koniec',text:'Historia Ostoi trwa dalej.'};
+ m.innerHTML=`<h1 style="font-size:34px"></h1><p id="etx" style="white-space:pre-line"></p><p>Dzień ${S.day} · ${S.money} srebrników · drużyna: ${S.party.map(c=>esc(C.species[c.id].n)+' '+c.lvl).join(', ')} · Groza: ${THREAT_NAMES[S.threat]} · słowa w słowniczku: ${Object.keys(S.gloss).length}</p><p>Możesz grać dalej: wykonywać zlecenia, zaprzyjaźniać stworzenia i dodawać własne przygody w Kreatorze.</p><div class="row"><button id="mclose" style="background:#7a3a22">Graj dalej</button><button id="mkre">Kreator przygód</button></div>`;
+ m.querySelector('h1').textContent=e.title;$('etx').textContent=fmt(e.text);S.flags['ending_'+key]=1;
  $('menu').classList.remove('hide');$('mclose').onclick=closeMenu;$('mkre').onclick=openKreator;save()}
 
 // ---------- update
@@ -493,7 +527,7 @@ function drawWorld(){const m=C.maps[S.map],rows=m.rows,mw=rows[0].length*T,mh=ro
  let cx=Math.round(S.x-VW/2),cy=Math.round(S.y-8-VH/2);cx=mw<VW?Math.round((mw-VW)/2):Math.max(0,Math.min(mw-VW,cx));cy=mh<VH?Math.round((mh-VH)/2):Math.max(0,Math.min(mh-VH,cy));
  ctx.fillStyle='#14201a';ctx.fillRect(0,0,VW,VH);
  const x0=Math.floor(cx/T),y0=Math.floor(cy/T),fr=Math.floor(anim*2)%2;
- for(let y=y0;y<=y0+Math.ceil(VH/T)+1;y++)for(let x=x0;x<=x0+Math.ceil(VW/T)+1;x++){if(y<0||x<0||y>=rows.length||x>=rows[0].length)continue;const ch=tileAt(S.map,x,y),v=TILE[ch]||TILE['.'];const h=((x*73856093)^(y*19349663))>>>0;const img=(ch=='~'||ch=='h'||ch=='b'||ch=='Y')?v[fr%v.length]:v[h%v.length];ctx.drawImage(img,x*T-cx,y*T-cy);
+ for(let y=y0;y<=y0+Math.ceil(VH/T)+1;y++)for(let x=x0;x<=x0+Math.ceil(VW/T)+1;x++){if(y<0||x<0||y>=rows.length||x>=rows[0].length)continue;const ch=tileAt(S.map,x,y),v=TILE[ch]||TILE['.'];const h=((x*73856093)^(y*19349663))>>>0;const img=(ch=='~'||ch=='h'||ch=='b'||ch=='Y'||ch=='f')?v[fr%v.length]:v[h%v.length];ctx.drawImage(img,x*T-cx,y*T-cy);
   if(ch=='p'&&S.map=='farm'){const p=S.plots[x+','+y];if(p){ctx.drawImage(p.w?WET:TILLED,x*T-cx,y*T-cy);if(p.c)ctx.drawImage(crop(p.c,p.s),x*T-cx,y*T-cy-2)}}}
  // entities sorted by y
  const ents=[];const ws=Math.floor(anim*7)%4;
@@ -508,7 +542,7 @@ function drawWorld(){const m=C.maps[S.map],rows=m.rows,mw=rows[0].length*T,mh=ro
  const a=darkness();if(a>0){if(light.width!=VW||light.height!=VH){light.width=VW;light.height=VH}lg.globalCompositeOperation='source-over';lg.clearRect(0,0,VW,VH);lg.fillStyle=`rgba(8,10,30,${a})`;lg.fillRect(0,0,VW,VH);lg.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const gr=lg.createRadialGradient(x,y,2,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');lg.fillStyle=gr;lg.fillRect(x-r,y-r,r*2,r*2)};
   hole(S.x-cx,S.y-8-cy,46+Math.sin(anim*9)*1.5);
-  for(let y=y0;y<=y0+VH/T+1;y++)for(let x=x0;x<=x0+VW/T+1;x++){const ch=tileAt(S.map,x,y);if(ch=='h'||ch=='o')hole(x*T+8-cx,y*T+8-cy,30)}
+  for(let y=y0;y<=y0+VH/T+1;y++)for(let x=x0;x<=x0+VW/T+1;x++){const ch=tileAt(S.map,x,y);if(ch=='h'||ch=='o'||ch=='f'||ch=='A')hole(x*T+8-cx,y*T+8-cy,ch=='f'?44:30)}
   for(const g of glows)hole(g[0],g[1],g[2]);
   ctx.drawImage(light,0,0);
   for(const g of glows){const gr=ctx.createRadialGradient(g[0],g[1],1,g[0],g[1],g[2]*.6);gr.addColorStop(0,g[3]);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(g[0]-g[2],g[1]-g[2],g[2]*2,g[2]*2)}}
@@ -544,6 +578,16 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S&&mode!='battle'?{S}:{});
 if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
 $('ver').textContent='Ostoja v'+(VERSION.startsWith('__')?'dev':VERSION);
+async function checkUpdate(){
+ if(!location.protocol.startsWith('http')){toast('Aktualizacja działa w wersji ze strony gry.');return}
+ if(!navigator.onLine){toast('Brak internetu. Połącz się, by sprawdzić aktualizację.');return}
+ toast('Sprawdzam aktualizację…');
+ let v;try{v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).version}catch(e){toast('Nie udało się połączyć z serwerem gry.');return}
+ if(v===VERSION){toast('Masz najnowszą wersję: '+VERSION);return}
+ if(S)save();toast('Pobieram wersję '+v+'…');
+ const reg=await navigator.serviceWorker?.getRegistration();
+ const reload=()=>location.reload();
+ if(reg){navigator.serviceWorker.addEventListener('controllerchange',reload,{once:true});try{await reg.update()}catch(e){}setTimeout(reload,8000)}else reload()}
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('inst')?.classList.remove('hide')});
 async function install(){if(!installEvt){toast('Na Androidzie: menu przeglądarki → „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.');return}installEvt.prompt();await installEvt.userChoice;installEvt=null;$('inst')?.classList.add('hide')}
