@@ -42,6 +42,8 @@ Companion: **Żarek**, the spirit of the farmstead's hearth, sarcastic and loyal
 | 6 | Zamarznięty Szczyt | Winter | Wind | Mountain pass, ice caves | Rally villagers and creature clans; deadliest nights | Ice-slide pathing, logic grid (who lives where), wind-chime pattern |
 | 7 | Serce Ostoi | Spring, year 2 | Heart | Beneath the farmhouse | Descend, face Radomir and the Nameless One. Reseal, destroy at a cost, or bargain: 3 endings | Final multi-room puzzle combining every earlier mechanic |
 
+**Status (0.5.0):** all 7 chapters and the 3 endings are playable from start to finish (content in `src/content/ch1.js` … `ch7.js`). Riddles are simpler than the signature list above in places; the multi-room finale is one cave with three puzzles.
+
 After the ending the game continues as free play with post-game contracts and remaining creatures.
 
 ## 3. Core loop

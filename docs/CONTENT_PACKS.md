@@ -17,6 +17,7 @@ A quest with `after: "questId"` starts automatically when that quest is finished
 | `maps` | `{ id: { name, rows: ["...", ...], exits: [{x,y,to,tx,ty,dir}], enc, signs, ents, dark } }`. All rows the same length |
 | `patch` | Tile changes in existing maps: `[{map,x,y,ch}]` (e.g. cut a path through trees) |
 | `exits` | Extra exits on existing maps: `[{map,x,y,to,tx,ty,dir}]`. Stepping on (x,y) moves the player to (tx,ty) on `to`. `dir`: 0 down, 1 up, 2 left, 3 right |
+| `ents` | Extra touch events on existing maps: `[{map,id,x,y,if,touch,sprite?}]`. Walking next to (x,y) runs the `touch` actions when `if` holds |
 | `looks` | Character colours: `{skin,hair,coat,coat2,pants,boots,long,beard,scarf,bald,apron,ribbon,scar}` |
 | `npcs` | `{ id: { name, look, map, x, y, dir, shop?, talk: [{ if?, lines: [[who,text],...], do?, random? }] } }` |
 | `species` / `moves` / `items` | New creatures (`paint: "blob"` with `colors:{body,dark,light}`), moves and items |
