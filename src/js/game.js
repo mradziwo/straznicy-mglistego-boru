@@ -226,7 +226,7 @@ async function fire(ev){
   if(st.req&&!check(st.req)){if(st.fail)await say(st.fail);return true}
   const ok=await run(st.do||[]);if(ok===false)return true;
   S.qs[id]=s+1;if(S.qs[id]>=q.steps.length){S.qdone[id]=1;delete S.qs[id]}
-  if(S.qdone[id]){toast(`Zadanie ukończone: ${plain(q.title)}`);startQuests()}hud();return true}
+  if(S.qdone[id]){toast(`Zadanie ukończone: ${plain(q.title)}`);startQuests()}hud();save();return true}
  return false}
 async function run(acts){for(const a of acts){const[k,...p]=a;
  if(k=='say')await say(p[0]);
@@ -403,6 +403,14 @@ let fadeA=0;function fade(){return new Promise(r=>{let a=0;const i=setInterval((
 
 // ---------- save
 function save(){try{localStorage.setItem('ostoja_save',JSON.stringify(S))}catch(e){}}
+// Autosave: every 20 s of play, after each quest step, and whenever the app is hidden or closed.
+setInterval(()=>{if(S&&mode=='play')save()},20000);
+document.addEventListener('visibilitychange',()=>{if(S&&document.visibilityState=='hidden')save()});
+addEventListener('pagehide',()=>{if(S)save()});
+// Back gesture / back button: keep the player in the game. Back opens or closes the menu instead of leaving.
+let backGuard=0;function guardBack(){if(backGuard)return;backGuard=1;history.pushState({ostoja:1},'')}
+addEventListener('popstate',()=>{if(!S)return;if(S)save();history.pushState({ostoja:1},'');
+ if(mode=='play')openMenu();else if(mode=='menu'&&!$('menu').classList.contains('hide'))closeMenu();else toast('Gra zapisana. Aby wyjść, zamknij aplikację.')});
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('ostoja_save'));return s&&s.v==1?s:null}catch(e){return null}}
 
 // ---------- interaction
@@ -570,7 +578,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();r
 let gender='m';
 $('gm').onclick=()=>{gender='m';$('gm').classList.add('sel');$('gf').classList.remove('sel');if($('pname').value=='Jagna')$('pname').value='Janek'};
 $('gf').onclick=()=>{gender='f';$('gf').classList.add('sel');$('gm').classList.remove('sel');if($('pname').value=='Janek')$('pname').value='Jagna'};
-function showPlay(){$('title').classList.add('hide');for(const id of['hud','quest','hotbar','toolname','abtn','mbtn'])$(id).classList.remove('hide');if(matchMedia('(pointer:coarse)').matches)$('joyhint').classList.remove('hide');mode='play';hud()}
+function showPlay(){$('title').classList.add('hide');for(const id of['hud','quest','hotbar','toolname','abtn','mbtn'])$(id).classList.remove('hide');if(matchMedia('(pointer:coarse)').matches)$('joyhint').classList.remove('hide');mode='play';hud();guardBack()}
 $('newg').onclick=async()=>{S=newState(($('pname').value||'Janek').trim().slice(0,14),gender);startQuests();S.journal.push('List od ciotki Wiesławy: '+C.intro.slice(1).map(l=>plain(fmt(l[1]))).join(' '));showPlay();await say(C.intro);hud()};
 $('cont').onclick=()=>{S=loadSave();if(!S)return;startQuests();showPlay()};
 function boot(d){if(d&&d.S&&d.S.v==1){S=d.S;startQuests();showPlay();return}if(loadSave())$('cont').classList.remove('hide')}
