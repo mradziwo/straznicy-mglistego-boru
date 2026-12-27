@@ -332,14 +332,21 @@ function recordRiddle(st){S.rhist.push(st.tries==0&&st.hints==0?1:0);if(S.rhist.
  return null}
 
 // ---------- shop
+// Selling: pick a thing, then how many of it.
+async function sellMenu(n){
+ for(;;){const sellable=Object.entries(C.items).filter(([it,d])=>d.price&&S.inv[it]>0);if(!sellable.length)return;
+  const it=await choose(n.name,'Co chcesz sprzedać?',[...sellable.map(([it,d])=>[`${d.n} × ${S.inv[it]} (${d.price} śr/szt.)`,it]),['Wróć',null]]);if(!it)return;
+  const have=S.inv[it],p=C.items[it].price,amts=[...new Set([1,5,Math.floor(have/2),have-1,have])].filter(k=>k>=1&&k<=have).sort((a,b)=>a-b);
+  const k=await choose(n.name,`${C.items[it].n}: masz ${have}. Ile sprzedać?`,[...amts.map(k=>[`${k==have?'Wszystko: ':''}${k} szt. → ${k*p} śr`,k]),['Wróć',0]]);if(!k)continue;
+  S.inv[it]-=k;S.money+=k*p;toast(`Sprzedano: ${C.items[it].n} × ${k} za ${k*p} śr`);hud();save()}}
 async function shop(n){
  for(;;){const opts=n.shop.buy.map(([it,p])=>[`Kup: ${C.items[it].n} (${p} śr)`,['b',it,p]]);
   const sellable=Object.entries(C.items).filter(([it,d])=>d.price&&S.inv[it]>0).map(([it,d])=>[it,d.price]);
-  if(sellable.length)opts.push([`Sprzedaj plony (${sellable.reduce((s,[it,p])=>s+S.inv[it]*p,0)} śr)`,['s']]);
+  if(sellable.length)opts.push(['Sprzedaj…',['s']]);
   opts.push(['Wyjdź',['x']]);
   const c=await choose(n.name,`Masz ${S.money} srebrników. Co podać?`,opts);
   if(c[0]=='x')return;
-  if(c[0]=='s'){let sum=0;for(const[it,p]of sellable){sum+=S.inv[it]*p;S.inv[it]=0}S.money+=sum;toast(`Sprzedano za ${sum} śr`)}
+  if(c[0]=='s')await sellMenu(n);
   else{if(S.money>=c[2]){S.money-=c[2];S.inv[c[1]]=(S.inv[c[1]]||0)+1;toast(`Kupiono: ${C.items[c[1]].n}`)}else toast('Za mało srebrników')}
   hud()}}
 
