@@ -502,7 +502,7 @@ addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.target.tagName=='
  if(e.key.toLowerCase()=='m'&&mode=='play')openMenu();if(e.key=='Escape'&&mode=='menu')closeMenu();
  if(e.key.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
-cv.addEventListener('pointerdown',e=>{if(mode!='play')return;if(e.clientX<innerWidth*.6){joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.classList.remove('hide');$('joyhint').classList.add('hide');cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointerdown',e=>{if(mode!='play')return;if(!$('hotbar').classList.contains('hide')){closeBag();return}if(e.clientX<innerWidth*.6){joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.classList.remove('hide');$('joyhint').classList.add('hide');cv.setPointerCapture(e.pointerId)}});
 cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!=joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),m=46;if(l>m){dx*=m/l;dy*=m/l}joy.dx=dx/m;joy.dy=dy/m;$('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId==joy.id){joy=null;$('joy').classList.add('hide');$('joy').firstChild.style.transform=''}};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
@@ -515,8 +515,9 @@ function hud(){if(!S)return;const h=Math.floor(S.t/60)%24,m=Math.floor(S.t%60/10
  const qs=Object.entries(S.qs).map(([id,s])=>{const q=C.quests[id];return q&&q.steps[s]?[plain(q.title),plain(fmt(q.steps[s].text))]:null}).filter(Boolean);
  $('quest').innerHTML=qs.length?qs.slice(0,2).map(()=>'<div><small></small><span></span></div>').join(''):'<small>Brak zadań</small>';
  $('quest').querySelectorAll('div').forEach((d,i)=>{d.querySelector('small').textContent=qs[i][0];d.querySelector('span').textContent=qs[i][1]});
- const hb=$('hotbar');if(!hb.children.length)HOT.forEach((it,i)=>{const b=document.createElement('button');b.className='slot';b.style.backgroundImage=`url(${ICONURL[it]})`;b.setAttribute('aria-label',C.items[it].n);b.onclick=()=>{S.tool=i;hud()};b.appendChild(document.createElement('span'));hb.appendChild(b)});
- [...hb.children].forEach((b,i)=>{const it=HOT[i];b.classList.toggle('on',i==S.tool);b.firstChild.textContent=C.items[it].tool?'':(S.inv[it]||0)});
+ // Item bar: one button shows the chosen tool; tapping it opens tools, seeds and the whole backpack.
+ const ib=$('invbtn');ib.style.backgroundImage=`url(${ICONURL[HOT[S.tool]]})`;ib.firstChild.textContent=C.items[HOT[S.tool]].tool?'':(S.inv[HOT[S.tool]]||0);
+ const hb=$('hotbar');if(!hb.classList.contains('hide'))drawBag();
  $('toolname').textContent=C.items[HOT[S.tool]].n}
 let lastA='';function updA(){const a=mode=='play'?ctxAction():null;const l=a?ALABEL[a[0]]:'Akcja';if(l!=lastA){lastA=l;$('abtn').textContent=l}}
 
@@ -641,7 +642,16 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();r
 let gender='m';
 $('gm').onclick=()=>{gender='m';$('gm').classList.add('sel');$('gf').classList.remove('sel');if($('pname').value=='Jagna')$('pname').value='Janek'};
 $('gf').onclick=()=>{gender='f';$('gf').classList.add('sel');$('gm').classList.remove('sel');if($('pname').value=='Janek')$('pname').value='Jagna'};
-function showPlay(){$('title').classList.add('hide');for(const id of['hud','quest','hotbar','toolname','abtn','mbtn'])$(id).classList.remove('hide');if(matchMedia('(pointer:coarse)').matches)$('joyhint').classList.remove('hide');mode='play';hud();guardBack()}
+function drawBag(){const hb=$('hotbar');hb.innerHTML='<h3>Narzędzia, nasiona i jedzenie</h3><div class="grid" id="hbt"></div><h3 style="margin-top:8px">Plecak</h3><div class="grid" id="hbb"></div>';
+ HOT.forEach((it,i)=>{const b=document.createElement('button');b.className='slot'+(i==S.tool?' on':'');b.style.backgroundImage=`url(${ICONURL[it]})`;b.setAttribute('aria-label',C.items[it].n);b.innerHTML='<span></span>';b.firstChild.textContent=C.items[it].tool?'':(S.inv[it]||0);b.onclick=e=>{e.stopPropagation();S.tool=i;closeBag();hud();toast(C.items[it].n)};$('hbt').appendChild(b)});
+ const rest=Object.entries(S.inv).filter(([k,v])=>v>0&&C.items[k]&&!HOT.includes(k));
+ if(!rest.length)$('hbb').innerHTML='<small style="opacity:.7">Pusto</small>';
+ for(const[k,v]of rest){const b=document.createElement('button');b.className='slot bag';if(ICONURL[k])b.style.backgroundImage=`url(${ICONURL[k]})`;else b.textContent=C.items[k].n.slice(0,2);b.setAttribute('aria-label',C.items[k].n);const sp=document.createElement('span');sp.textContent=v;b.appendChild(sp);
+  b.onclick=e=>{e.stopPropagation();const d=C.items[k];toast(d.n+(d.price?` · ${d.price} śr/szt.`:'')+(d.key?' · przedmiot fabularny':''))};$('hbb').appendChild(b)}}
+function openBag(){drawBag();$('hotbar').classList.remove('hide')}
+function closeBag(){$('hotbar').classList.add('hide')}
+$('invbtn').onclick=e=>{e.stopPropagation();if(mode!='play')return;$('hotbar').classList.contains('hide')?openBag():closeBag()};
+function showPlay(){$('title').classList.add('hide');for(const id of['hud','quest','invbtn','toolname','abtn','mbtn'])$(id).classList.remove('hide');if(matchMedia('(pointer:coarse)').matches)$('joyhint').classList.remove('hide');mode='play';hud();guardBack()}
 $('newg').onclick=async()=>{S=newState(($('pname').value||'Janek').trim().slice(0,14),gender);startQuests();rollDaily();S.journal.push('List od ciotki Wiesławy: '+C.intro.slice(1).map(l=>plain(fmt(l[1]))).join(' '));showPlay();await say(C.intro);hud()};
 $('cont').onclick=()=>{S=loadSave();if(!S)return;startQuests();if(!S.jobs)rollDaily();showPlay()};
 function boot(d){if(d&&d.S&&d.S.v==1){S=d.S;startQuests();if(!S.jobs)rollDaily();showPlay();return}if(loadSave())$('cont').classList.remove('hide')}
